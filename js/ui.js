@@ -66,6 +66,17 @@ export function el(tag, props = {}, ...children) {
   return node;
 }
 
+function svgEl(tag, attrs = {}, ...children) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v !== undefined && v !== null) node.setAttribute(k, String(v));
+  }
+  for (const c of children.flat()) {
+    if (c) node.append(c);
+  }
+  return node;
+}
+
 function createProductImage(src, alt, className, lazy = true) {
   const img = el('img', {
     src: safeImageUrl(src),
@@ -84,6 +95,25 @@ function createProductImage(src, alt, className, lazy = true) {
   return img;
 }
 
+function createHeartIcon(filled) {
+  return svgEl(
+    'svg',
+    {
+      viewBox: '0 0 24 24',
+      class: 'h-4 w-4',
+      fill: filled ? 'currentColor' : 'none',
+      stroke: 'currentColor',
+      'stroke-width': '2.1',
+      'aria-hidden': 'true'
+    },
+    svgEl('path', {
+      'stroke-linecap': 'round',
+      'stroke-linejoin': 'round',
+      d: 'M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z'
+    })
+  );
+}
+
 function originMeta(origin, country) {
   const isGlobal = origin === 'global';
   return {
@@ -91,8 +121,8 @@ function originMeta(origin, country) {
     label: isGlobal ? 'Luar Negeri' : 'Lokal',
     fullLabel: isGlobal ? `Luar Negeri • ${country || 'Impor'}` : `Lokal • ${country || 'Indonesia'}`,
     badgeClass: isGlobal
-      ? 'border-indigo-200 bg-indigo-50 text-indigo-800'
-      : 'border-emerald-200 bg-emerald-50 text-emerald-800',
+      ? 'border-indigo-200 bg-indigo-50/95 text-indigo-800'
+      : 'border-emerald-200 bg-emerald-50/95 text-emerald-800',
     dotClass: isGlobal ? 'bg-indigo-500' : 'bg-emerald-500'
   };
 }
@@ -108,6 +138,65 @@ function statusBadgeClass(status) {
   return map[status] || 'bg-slate-100 text-slate-800 border-slate-200';
 }
 
+function hashSeed(str) {
+  let h = 0;
+  const s = String(str || '');
+  for (let i = 0; i < s.length; i += 1) {
+    h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  }
+  return h;
+}
+
+function getPromoDisplay(product) {
+  const seed = hashSeed(product.id || product.n);
+  const discounts = [15, 20, 25, 30, 35, 40, 50];
+  const pct = discounts[seed % discounts.length];
+  const price = Number(product.p) || 0;
+  const origPrice = Math.round((price / (1 - pct / 100)) / 1000) * 1000;
+  const rating = (4.7 + (seed % 3) * 0.1).toFixed(1);
+  return { pct, origPrice: Math.max(origPrice, price), rating };
+}
+
+const CATEGORY_PRESETS = [
+  { key: 'Elektronik', label: 'Elektronik', icon: '💻', bg: 'bg-blue-50 text-blue-700' },
+  { key: 'Fashion', label: 'Fashion', icon: '👕', bg: 'bg-slate-100 text-slate-800' },
+  { key: 'Sepatu', label: 'Sepatu', icon: '👟', bg: 'bg-rose-50 text-rose-700' },
+  { key: 'Rumah Tangga', label: 'Rumah & Dapur', icon: '🏠', bg: 'bg-amber-50 text-amber-700' },
+  { key: 'Kecantikan', label: 'Kecantikan', icon: '✨', bg: 'bg-pink-50 text-pink-700' },
+  { key: 'Olahraga', label: 'Olahraga', icon: '🏀', bg: 'bg-orange-50 text-orange-700' },
+  { key: 'Kuliner', label: 'Kuliner', icon: '☕', bg: 'bg-emerald-50 text-emerald-700' },
+  { key: 'Hobi & Gaming', label: 'Mainan & Hobi', icon: '🎮', bg: 'bg-indigo-50 text-indigo-700' }
+];
+
+function getCategoryVisual(catName) {
+  const lower = String(catName || '').toLowerCase();
+  if (lower.includes('elektronik') || lower.includes('laptop') || lower.includes('gadget')) {
+    return { icon: '💻', bg: 'bg-blue-50 text-blue-700' };
+  }
+  if (lower.includes('fashion') || lower.includes('baju') || lower.includes('pakaian')) {
+    return { icon: '👕', bg: 'bg-slate-100 text-slate-800' };
+  }
+  if (lower.includes('sepatu') || lower.includes('sneaker')) {
+    return { icon: '👟', bg: 'bg-rose-50 text-rose-700' };
+  }
+  if (lower.includes('rumah') || lower.includes('dapur')) {
+    return { icon: '🏠', bg: 'bg-amber-50 text-amber-700' };
+  }
+  if (lower.includes('kecan') || lower.includes('skincare') || lower.includes('herbal')) {
+    return { icon: '✨', bg: 'bg-pink-50 text-pink-700' };
+  }
+  if (lower.includes('olahraga') || lower.includes('sport')) {
+    return { icon: '🏀', bg: 'bg-orange-50 text-orange-700' };
+  }
+  if (lower.includes('kulin') || lower.includes('coffe') || lower.includes('kopi') || lower.includes('makan')) {
+    return { icon: '☕', bg: 'bg-emerald-50 text-emerald-700' };
+  }
+  if (lower.includes('hobi') || lower.includes('game') || lower.includes('mainan')) {
+    return { icon: '🎮', bg: 'bg-indigo-50 text-indigo-700' };
+  }
+  return { icon: '🛍️', bg: 'bg-rose-50 text-rose-700' };
+}
+
 /* ==========================================================================
    Toast & Screen Reader Announcer
    ========================================================================== */
@@ -119,16 +208,16 @@ export function showToast(message, variant = 'success') {
 
   const colors =
     variant === 'error'
-      ? 'border-rose-200 bg-rose-900 text-white'
+      ? 'border-rose-500/40 bg-[#991b1b] text-white'
       : variant === 'info'
-        ? 'border-slate-700 bg-slate-900 text-white'
-        : 'border-teal-600 bg-teal-900 text-white';
+        ? 'border-slate-700 bg-[#0b0f19] text-white'
+        : 'border-emerald-500/40 bg-[#065f46] text-white';
 
   const card = el(
     'div',
     {
       role: 'status',
-      className: `pointer-events-auto flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-sm font-semibold shadow-xl ${colors}`
+      className: `pointer-events-auto flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-sm font-semibold shadow-2xl ${colors}`
     },
     el('span', { textContent: message })
   );
@@ -150,19 +239,17 @@ export function announceSR(message) {
 }
 
 /* ==========================================================================
-   Native <dialog> Fallback (closedby="any") & ReturnValue Reset
+   Native <dialog> Fallback & Form Validation Sync
    ========================================================================== */
 export function initDialogSystem() {
   const dialogs = document.querySelectorAll('dialog');
 
-  // Reset returnValue setiap dialog ditutup
   for (const dialog of dialogs) {
     dialog.addEventListener('close', () => {
       dialog.returnValue = '';
     });
   }
 
-  // Tombol close eksplisit di header/footer dialog
   document.addEventListener('click', (e) => {
     const closeBtn = e.target.closest('[data-close-dialog]');
     if (!closeBtn) return;
@@ -170,7 +257,6 @@ export function initDialogSystem() {
     if (dlg?.open) dlg.close('cancel');
   });
 
-  // Fallback light-dismiss untuk browser tanpa HTMLDialogElement.prototype.closedBy
   if (!('closedBy' in HTMLDialogElement.prototype)) {
     const isOutside = (e, dialog) => {
       const r = dialog.getBoundingClientRect();
@@ -192,9 +278,6 @@ export function initDialogSystem() {
   }
 }
 
-/* ==========================================================================
-   Form Validation Sync (:user-invalid + ARIA + fallback)
-   ========================================================================== */
 export function initFormValidationSync() {
   const supportsUserInvalid = CSS.supports('selector(:user-invalid)');
 
@@ -283,9 +366,6 @@ export function initFormValidationSync() {
   );
 }
 
-/**
- * Validasi form saat submit dan arahkan fokus ke field invalid pertama.
- */
 export function validateFormAndFocusFirst(form) {
   const controls = Array.from(form.elements).filter((elControl) => elControl.willValidate);
   let firstInvalid = null;
@@ -314,7 +394,145 @@ export function validateFormAndFocusFirst(form) {
 }
 
 /* ==========================================================================
-   Render Katalog & Kategori
+   Beranda: Quick Categories & Flash Sale
+   ========================================================================== */
+export function renderHomeQuickCategories(products, onSelectCategory) {
+  const container = document.getElementById('home-quick-categories');
+  if (!container) return;
+
+  const liveCats = [...new Set(products.map((p) => p.cat).filter(Boolean))];
+  const tiles = CATEGORY_PRESETS.slice(0, 7).map((preset) => {
+    const matchedLive = liveCats.find((c) => c.toLowerCase() === preset.key.toLowerCase());
+    return el(
+      'button',
+      {
+        type: 'button',
+        className: 'category-tile flex flex-col items-center gap-1.5 rounded-2xl p-1.5 text-center transition hover:bg-rose-50/70',
+        onClick: () => onSelectCategory(matchedLive || preset.key)
+      },
+      el(
+        'span',
+        {
+          className: `flex h-12 w-12 items-center justify-center rounded-2xl text-2xl shadow-sm sm:h-14 sm:w-14 ${preset.bg}`,
+          'aria-hidden': 'true'
+        },
+        preset.icon
+      ),
+      el('span', { className: 'line-clamp-2 text-[11px] font-bold leading-tight text-slate-800', textContent: preset.label })
+    );
+  });
+
+  tiles.push(
+    el(
+      'button',
+      {
+        type: 'button',
+        className: 'category-tile flex flex-col items-center gap-1.5 rounded-2xl p-1.5 text-center transition hover:bg-slate-100',
+        onClick: () => onSelectCategory('Semua', true)
+      },
+      el(
+        'span',
+        {
+          className: 'flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-xl font-extrabold text-slate-700 shadow-sm sm:h-14 sm:w-14',
+          'aria-hidden': 'true'
+        },
+        '•••'
+      ),
+      el('span', { className: 'text-[11px] font-bold leading-tight text-slate-800', textContent: 'Lainnya' })
+    )
+  );
+
+  container.replaceChildren(...tiles);
+}
+
+export function renderFlashSaleGrid(products, wishlistIds, { onSelectProduct, onBuyNow, onToggleWishlist }) {
+  const grid = document.getElementById('flash-sale-grid');
+  if (!grid) return;
+
+  const flashItems = products.slice(0, 4);
+  if (!flashItems.length) {
+    grid.replaceChildren(
+      el('li', { className: 'w-full py-6 text-center text-xs text-slate-500 sm:col-span-4', textContent: 'Memuat penawaran Flash Sale dari Firebase...' })
+    );
+    return;
+  }
+
+  const wishSet = new Set(wishlistIds || []);
+  const cards = flashItems.map((product) => {
+    const promo = getPromoDisplay(product);
+    const liked = wishSet.has(product.id);
+
+    return el(
+      'li',
+      {
+        className: 'product-card flex w-44 shrink-0 flex-col overflow-hidden rounded-2xl sm:w-auto'
+      },
+      el(
+        'div',
+        { className: 'relative aspect-square overflow-hidden bg-slate-100' },
+        el(
+          'button',
+          {
+            type: 'button',
+            className: 'block h-full w-full',
+            onClick: () => onSelectProduct(product),
+            'aria-label': `Lihat ${product.n}`
+          },
+          createProductImage(product.img, product.n, 'h-full w-full object-cover transition duration-300 hover:scale-105', true)
+        ),
+        el('span', {
+          className: 'absolute left-2 top-2 rounded-lg bg-[#e11d2e] px-2 py-0.5 text-[10px] font-extrabold text-white shadow-sm',
+          textContent: `-${promo.pct}%`
+        }),
+        el(
+          'button',
+          {
+            type: 'button',
+            className: 'wishlist-btn absolute right-2 top-2',
+            'aria-pressed': String(liked),
+            'aria-label': liked ? `Hapus ${product.n} dari wishlist` : `Simpan ${product.n} ke wishlist`,
+            onClick: (e) => {
+              e.stopPropagation();
+              onToggleWishlist(product);
+            }
+          },
+          createHeartIcon(liked)
+        )
+      ),
+      el(
+        'div',
+        { className: 'flex flex-1 flex-col p-3' },
+        el('button', {
+          type: 'button',
+          className: 'line-clamp-2 text-left text-xs font-bold leading-snug text-slate-900 hover:text-[#e11d2e] sm:text-sm',
+          textContent: product.n,
+          onClick: () => onSelectProduct(product)
+        }),
+        el('p', {
+          className: 'tabular-nums mt-1.5 text-sm font-extrabold text-[#e11d2e] sm:text-base',
+          textContent: formatRupiah(product.p)
+        }),
+        el(
+          'div',
+          { className: 'flex items-center justify-between gap-1 text-[10px]' },
+          el('span', { className: 'tabular-nums text-slate-400 line-through', textContent: formatRupiah(promo.origPrice) }),
+          el('span', { className: 'font-bold text-amber-500', textContent: `★ ${promo.rating}` })
+        ),
+        el('button', {
+          type: 'button',
+          className: 'btn-bay-red mt-2.5 min-h-[36px] w-full rounded-xl px-2 py-1.5 text-xs font-extrabold',
+          textContent: 'Beli Sekarang',
+          onClick: () => onBuyNow(product)
+        })
+      )
+    );
+  });
+
+  grid.replaceChildren(...cards);
+}
+
+/* ==========================================================================
+   Katalog, Kategori & Product Cards
    ========================================================================== */
 export function renderCategoryPills(categories, activeCategory, onSelect) {
   const container = document.getElementById('category-pills');
@@ -327,8 +545,8 @@ export function renderCategoryPills(categories, activeCategory, onSelect) {
       'aria-pressed': String(active),
       textContent: cat,
       className: active
-        ? 'shrink-0 rounded-full bg-teal-700 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition'
-        : 'shrink-0 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition',
+        ? 'shrink-0 rounded-full bg-[#0b0f19] px-3.5 py-1.5 text-xs font-extrabold text-white shadow-sm transition'
+        : 'shrink-0 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-rose-50 hover:text-[#e11d2e] transition',
       onClick: () => onSelect(cat)
     });
   });
@@ -336,7 +554,89 @@ export function renderCategoryPills(categories, activeCategory, onSelect) {
   container.replaceChildren(...nodes);
 }
 
-export function renderProductGrid(products, { onSelectProduct, onQuickAdd }) {
+function createProductCardNode(product, wishSet, { onSelectProduct, onQuickAdd, onToggleWishlist }) {
+  const meta = originMeta(product.o, product.c);
+  const etdText = product.etd || (meta.isGlobal ? '7–14 hari' : '2–4 hari');
+  const promo = getPromoDisplay(product);
+  const liked = wishSet.has(product.id);
+
+  return el(
+    'li',
+    { className: 'product-card group flex flex-col overflow-hidden rounded-2xl' },
+    el(
+      'div',
+      { className: 'relative aspect-square overflow-hidden bg-slate-100' },
+      el(
+        'button',
+        {
+          type: 'button',
+          className: 'block h-full w-full',
+          onClick: () => onSelectProduct(product),
+          'aria-label': `Lihat detail ${product.n}`
+        },
+        createProductImage(product.img, product.n, 'h-full w-full object-cover transition duration-300 group-hover:scale-105', true)
+      ),
+      el(
+        'span',
+        {
+          className: `absolute left-2 top-2 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold shadow-sm backdrop-blur-sm ${meta.badgeClass}`
+        },
+        el('span', { className: `h-1.5 w-1.5 rounded-full ${meta.dotClass}`, 'aria-hidden': 'true' }),
+        meta.label
+      ),
+      el(
+        'button',
+        {
+          type: 'button',
+          className: 'wishlist-btn absolute right-2 top-2',
+          'aria-pressed': String(liked),
+          'aria-label': liked ? `Hapus ${product.n} dari wishlist` : `Simpan ${product.n} ke wishlist`,
+          onClick: (e) => {
+            e.stopPropagation();
+            onToggleWishlist(product);
+          }
+        },
+        createHeartIcon(liked)
+      )
+    ),
+    el(
+      'div',
+      { className: 'flex flex-1 flex-col p-3' },
+      el('span', {
+        className: 'text-[10px] font-bold uppercase tracking-wide text-slate-400',
+        textContent: product.cat
+      }),
+      el('button', {
+        type: 'button',
+        className: 'mt-0.5 line-clamp-2 text-left text-xs font-bold leading-snug text-slate-900 group-hover:text-[#e11d2e] sm:text-sm',
+        textContent: product.n,
+        onClick: () => onSelectProduct(product)
+      }),
+      el('p', {
+        className: 'tabular-nums mt-auto pt-2 text-sm font-extrabold text-[#e11d2e] sm:text-lg',
+        textContent: formatRupiah(product.p)
+      }),
+      el(
+        'div',
+        { className: 'mt-1 flex items-center justify-between gap-1 text-[11px] text-slate-500' },
+        el('span', { className: 'font-bold text-amber-500', textContent: `★ ${promo.rating}` }),
+        el('span', { className: 'truncate', textContent: etdText })
+      ),
+      el(
+        'button',
+        {
+          type: 'button',
+          className:
+            'mt-2.5 flex min-h-[38px] w-full items-center justify-center gap-1 rounded-xl bg-[#0b0f19] px-3 py-1.5 text-xs font-extrabold text-white transition hover:bg-[#e11d2e] active:scale-[0.98]',
+          onClick: () => onQuickAdd(product)
+        },
+        '+ Keranjang'
+      )
+    )
+  );
+}
+
+export function renderProductGrid(products, actions) {
   const grid = document.getElementById('product-grid');
   const emptyEl = document.getElementById('catalog-empty');
   if (!grid || !emptyEl) return;
@@ -348,81 +648,96 @@ export function renderProductGrid(products, { onSelectProduct, onQuickAdd }) {
   }
 
   emptyEl.hidden = true;
-  const cards = products.map((product) => {
-    const meta = originMeta(product.o, product.c);
-    const etdText = product.etd || (meta.isGlobal ? '7–14 hari' : '2–4 hari');
+  const wishSet = new Set(actions.wishlistIds || []);
+  grid.replaceChildren(...products.map((p) => createProductCardNode(p, wishSet, actions)));
+}
 
-    const imgWrap = el(
-      'div',
-      { className: 'relative aspect-square overflow-hidden bg-slate-100' },
-      createProductImage(product.img, product.n, 'h-full w-full object-cover transition duration-300 group-hover:scale-105', true),
-      el(
-        'span',
-        {
-          className: `absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold shadow-sm backdrop-blur-sm ${meta.badgeClass}`
-        },
-        el('span', { className: `h-1.5 w-1.5 rounded-full ${meta.dotClass}`, 'aria-hidden': 'true' }),
-        meta.fullLabel
-      )
-    );
+export function renderCategoriesView({
+  categories,
+  products,
+  activeCategory,
+  queryText,
+  wishlistIds,
+  onSelectCategory,
+  onSelectProduct,
+  onQuickAdd,
+  onToggleWishlist
+}) {
+  const tabStrip = document.getElementById('categories-tab-strip');
+  const catGrid = document.getElementById('categories-grid');
+  const prodGrid = document.getElementById('categories-product-grid');
+  const titleEl = document.getElementById('cat-filtered-title');
+  const countEl = document.getElementById('cat-filtered-count');
+  if (!tabStrip || !catGrid || !prodGrid) return;
 
-    const openDetailBtn = el(
-      'button',
-      {
+  const q = String(queryText || '').trim().toLowerCase();
+
+  tabStrip.replaceChildren(
+    ...categories.map((cat) => {
+      const active = cat === activeCategory;
+      return el('button', {
         type: 'button',
-        className: 'group flex flex-1 flex-col text-left focus-visible:outline-none',
-        onClick: () => onSelectProduct(product)
-      },
-      imgWrap,
-      el(
-        'div',
-        { className: 'flex flex-1 flex-col p-3 sm:p-3.5' },
-        el('span', {
-          className: 'text-[11px] font-semibold uppercase tracking-wide text-slate-400',
-          textContent: product.cat
-        }),
-        el('h2', {
-          className: 'mt-1 line-clamp-2 text-sm font-bold leading-snug text-slate-900 group-hover:text-teal-700',
-          textContent: product.n
-        }),
-        el('p', {
-          className: 'mt-auto pt-2 text-base font-extrabold text-teal-700 sm:text-lg',
-          textContent: formatRupiah(product.p)
-        }),
-        el('p', {
-          className: 'mt-1 text-[11px] font-medium text-slate-500',
-          textContent: `Estimasi tiba: ${etdText}`
-        })
-      )
-    );
+        className: active
+          ? 'shrink-0 rounded-full bg-[#e11d2e] px-4 py-1.5 text-xs font-extrabold text-white shadow-sm'
+          : 'shrink-0 rounded-full bg-slate-100 px-4 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200',
+        textContent: cat,
+        onClick: () => onSelectCategory(cat)
+      });
+    })
+  );
 
-    const addBtn = el(
-      'button',
-      {
-        type: 'button',
-        className:
-          'min-h-[40px] w-full rounded-xl bg-slate-900 px-3 py-2 text-xs font-bold text-white transition hover:bg-teal-700 active:scale-[0.98]',
-        onClick: () => onQuickAdd(product)
-      },
-      '+ Keranjang'
-    );
+  const uniqueCats = categories.filter((c) => c !== 'Semua');
+  const visibleCats = q ? uniqueCats.filter((c) => c.toLowerCase().includes(q)) : uniqueCats;
 
+  const catCards = (visibleCats.length ? visibleCats : uniqueCats).map((cat) => {
+    const count = products.filter((p) => p.cat === cat).length;
+    const vis = getCategoryVisual(cat);
+    const active = cat === activeCategory;
     return el(
-      'li',
+      'button',
       {
-        className:
-          'product-card flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm'
+        type: 'button',
+        className: `category-tile flex flex-col items-center gap-1.5 rounded-2xl border p-3 text-center ${active ? 'is-active border-[#e11d2e]' : 'border-slate-200 bg-white'}`,
+        onClick: () => onSelectCategory(cat)
       },
-      openDetailBtn,
-      el('div', { className: 'px-3 pb-3 sm:px-3.5 sm:pb-3.5' }, addBtn)
+      el('span', { className: `flex h-12 w-12 items-center justify-center rounded-2xl text-2xl ${vis.bg}`, 'aria-hidden': 'true' }, vis.icon),
+      el('span', { className: 'line-clamp-2 text-xs font-extrabold leading-tight text-slate-900', textContent: cat }),
+      el('span', { className: 'text-[10px] font-semibold text-slate-500', textContent: `${count} produk` })
     );
   });
 
-  grid.replaceChildren(...cards);
+  catGrid.replaceChildren(...catCards);
+
+  const filtered = products.filter((p) => {
+    if (activeCategory && activeCategory !== 'Semua' && p.cat !== activeCategory) return false;
+    if (q) {
+      const hay = `${p.n} ${p.cat} ${p.c}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (titleEl) titleEl.textContent = activeCategory === 'Semua' ? 'Semua Produk' : activeCategory;
+  if (countEl) countEl.textContent = `${filtered.length} produk`;
+
+  if (!filtered.length) {
+    prodGrid.replaceChildren(
+      el('li', {
+        className: 'col-span-full rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm font-semibold text-slate-500',
+        textContent: 'Belum ada produk yang cocok dengan kategori/pencarian ini.'
+      })
+    );
+    return;
+  }
+
+  const wishSet = new Set(wishlistIds || []);
+  prodGrid.replaceChildren(
+    ...filtered.map((p) => createProductCardNode(p, wishSet, { onSelectProduct, onQuickAdd, onToggleWishlist }))
+  );
 }
 
 /* ==========================================================================
-   Modal Detail Produk (Lazy-loaded `products_detail/{id}`)
+   Modal Detail Produk (Dual CTA: + Keranjang & Beli Sekarang)
    ========================================================================== */
 export function renderProductDetailLoading(product) {
   const titleEl = document.getElementById('dialog-product-title');
@@ -435,47 +750,39 @@ export function renderProductDetailLoading(product) {
       'div',
       { className: 'space-y-4' },
       el('div', { className: 'aspect-video w-full animate-pulse rounded-2xl bg-slate-200' }),
-      el('p', { className: 'text-sm text-slate-500', textContent: 'Mengambil detail & stok produk...' })
+      el('p', { className: 'text-sm text-slate-500', textContent: 'Mengambil detail & stok produk dari Firebase...' })
     )
   );
 }
 
-export function renderProductDetailContent(product, detail, onAddToCart) {
+export function renderProductDetailContent(product, detail, { isWishlisted, onToggleWishlist, onAddToCart, onBuyNow }) {
   const titleEl = document.getElementById('dialog-product-title');
   const bodyEl = document.getElementById('dialog-product-body');
   if (!titleEl || !bodyEl) return;
 
   const meta = originMeta(product.o, product.c);
+  const promo = getPromoDisplay(product);
   const etdText = product.etd || (meta.isGlobal ? '7–14 hari' : '2–4 hari');
   let qty = 1;
+  let liked = Boolean(isWishlisted);
 
-  const qtyText = el('span', { className: 'w-8 text-center text-sm font-bold', textContent: '1' });
+  const qtyText = el('span', { className: 'tabular-nums w-8 text-center text-sm font-extrabold', textContent: '1' });
 
-  const decBtn = el('button', {
-    type: 'button',
-    'aria-label': 'Kurangi jumlah',
-    className: 'h-9 w-9 rounded-lg border border-slate-200 font-bold text-slate-700 hover:bg-slate-100',
-    textContent: '−',
-    onClick: () => {
-      if (qty > 1) {
-        qty -= 1;
-        qtyText.textContent = String(qty);
+  const wishBtn = el(
+    'button',
+    {
+      type: 'button',
+      className: 'wishlist-btn absolute right-3 top-3 !h-10 !w-10',
+      'aria-pressed': String(liked),
+      'aria-label': liked ? 'Hapus dari wishlist' : 'Simpan ke wishlist',
+      onClick: () => {
+        liked = onToggleWishlist(product);
+        wishBtn.setAttribute('aria-pressed', String(liked));
+        wishBtn.replaceChildren(createHeartIcon(liked));
       }
-    }
-  });
-
-  const incBtn = el('button', {
-    type: 'button',
-    'aria-label': 'Tambah jumlah',
-    className: 'h-9 w-9 rounded-lg border border-slate-200 font-bold text-slate-700 hover:bg-slate-100',
-    textContent: '+',
-    onClick: () => {
-      if (qty < 99) {
-        qty += 1;
-        qtyText.textContent = String(qty);
-      }
-    }
-  });
+    },
+    createHeartIcon(liked)
+  );
 
   titleEl.textContent = product.n;
 
@@ -494,80 +801,157 @@ export function renderProductDetailContent(product, detail, onAddToCart) {
           },
           el('span', { className: `h-2 w-2 rounded-full ${meta.dotClass}`, 'aria-hidden': 'true' }),
           meta.fullLabel
-        )
-      ),
-      el(
-        'div',
-        { className: 'flex flex-wrap items-center justify-between gap-2' },
-        el('p', { className: 'text-2xl font-extrabold text-teal-700', textContent: formatRupiah(product.p) }),
-        el('span', {
-          className: 'rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700',
-          textContent: `Stok: ${detail?.stock ?? '-'} • ${product.cat}`
-        })
-      ),
-      el(
-        'div',
-        { className: 'rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700 space-y-1' },
-        el('p', { textContent: `Asal Pengiriman: ${meta.fullLabel}` }),
-        el('p', { textContent: `Estimasi Tiba: ${etdText}` }),
-        detail?.spec ? el('p', { className: 'font-medium text-slate-800', textContent: `Spesifikasi: ${detail.spec}` }) : null
+        ),
+        wishBtn
       ),
       el(
         'div',
         {},
-        el('h2', { className: 'text-xs font-bold uppercase tracking-wide text-slate-500', textContent: 'Deskripsi Produk' }),
-        el('p', {
-          className: 'mt-1.5 text-sm leading-relaxed text-slate-700',
-          textContent: detail?.desc || 'Belum ada deskripsi tersedia.'
-        })
+        el('div', { className: 'flex flex-wrap items-center gap-2 text-xs' },
+          el('span', { className: 'font-bold text-amber-500', textContent: `★ ${promo.rating}` }),
+          el('span', { className: 'text-slate-300', textContent: '•' }),
+          el('span', { className: 'font-semibold text-emerald-700', textContent: `Stok: ${detail?.stock ?? '-'}` }),
+          el('span', { className: 'text-slate-300', textContent: '•' }),
+          el('span', { className: 'font-semibold text-slate-600', textContent: product.cat })
+        ),
+        el('div', { className: 'mt-1.5 flex items-baseline gap-2' },
+          el('p', { className: 'tabular-nums text-2xl font-extrabold text-[#e11d2e]', textContent: formatRupiah(product.p) }),
+          el('span', { className: 'tabular-nums text-xs text-slate-400 line-through', textContent: formatRupiah(promo.origPrice) }),
+          el('span', { className: 'rounded-md bg-rose-100 px-1.5 py-0.5 text-[10px] font-extrabold text-[#e11d2e]', textContent: `-${promo.pct}%` })
+        )
       ),
       el(
         'div',
-        { className: 'flex items-center justify-between gap-3 border-t border-slate-100 pt-4' },
-        el('div', { className: 'flex items-center gap-1.5' }, decBtn, qtyText, incBtn),
-        el('button', {
-          type: 'button',
-          autofocus: true,
-          className:
-            'min-h-[46px] flex-1 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-teal-800',
-          textContent: 'Tambah ke Keranjang',
-          onClick: () => onAddToCart(product, qty)
-        })
+        { className: 'rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-700 space-y-1.5' },
+        el('p', { textContent: `Asal Pengiriman: ${meta.fullLabel}` }),
+        el('p', { textContent: `Estimasi Tiba: ${etdText}` }),
+        detail?.spec ? el('p', { className: 'font-semibold text-slate-900', textContent: `Spesifikasi: ${detail.spec}` }) : null
+      ),
+      el(
+        'div',
+        {},
+        el('h3', { className: 'text-xs font-extrabold uppercase tracking-wider text-slate-500', textContent: 'Deskripsi Produk' }),
+        el('p', { className: 'mt-1.5 text-sm leading-relaxed text-slate-700', textContent: detail?.desc || 'Belum ada deskripsi tersedia.' })
+      ),
+      el(
+        'div',
+        { className: 'space-y-3 border-t border-slate-100 pt-4' },
+        el(
+          'div',
+          { className: 'flex items-center justify-between' },
+          el('span', { className: 'text-xs font-bold text-slate-600', textContent: 'Jumlah Pembelian' }),
+          el(
+            'div',
+            { className: 'flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1' },
+            el('button', {
+              type: 'button',
+              'aria-label': 'Kurangi jumlah',
+              className: 'h-8 w-8 rounded-lg bg-white font-bold text-slate-800 shadow-sm hover:bg-slate-100',
+              textContent: '−',
+              onClick: () => {
+                if (qty > 1) {
+                  qty -= 1;
+                  qtyText.textContent = String(qty);
+                }
+              }
+            }),
+            qtyText,
+            el('button', {
+              type: 'button',
+              'aria-label': 'Tambah jumlah',
+              className: 'h-8 w-8 rounded-lg bg-white font-bold text-slate-800 shadow-sm hover:bg-slate-100',
+              textContent: '+',
+              onClick: () => {
+                if (qty < 99) {
+                  qty += 1;
+                  qtyText.textContent = String(qty);
+                }
+              }
+            })
+          )
+        ),
+        el(
+          'div',
+          { className: 'grid grid-cols-2 gap-2.5' },
+          el('button', {
+            type: 'button',
+            className: 'min-h-[46px] rounded-full border-2 border-[#e11d2e] bg-rose-50 px-4 py-2.5 text-sm font-extrabold text-[#e11d2e] hover:bg-rose-100',
+            textContent: '+ Keranjang',
+            onClick: () => onAddToCart(product, qty)
+          }),
+          el('button', {
+            type: 'button',
+            className: 'btn-bay-red min-h-[46px] rounded-full px-4 py-2.5 text-sm font-extrabold',
+            textContent: 'Beli Sekarang',
+            onClick: () => onBuyNow(product, qty)
+          })
+        )
       )
     )
   );
 }
 
 /* ==========================================================================
-   Modal Keranjang & Checkout
+   Modal Keranjang (Checkbox Pilih Semua + Subtotal Terpilih)
    ========================================================================== */
-export function renderCartModal(cart, summary, { onUpdateQty, onRemove, onOpenCheckout }) {
+export function renderCartModal(
+  cart,
+  summary,
+  { onToggleSelect, onToggleAll, onRemoveSelected, onUpdateQty, onRemove, onOpenCheckout }
+) {
   const body = document.getElementById('dialog-cart-body');
   const footer = document.getElementById('dialog-cart-footer');
+  const titleEl = document.getElementById('dialog-cart-title');
   if (!body || !footer) return;
+
+  if (titleEl) titleEl.textContent = `Keranjang (${summary.totalItems})`;
 
   if (!cart.length) {
     body.replaceChildren(
       el(
         'div',
-        { className: 'py-10 text-center' },
-        el('p', { className: 'text-base font-bold text-slate-800', textContent: 'Keranjang masih kosong' }),
-        el('p', {
-          className: 'mt-1 text-sm text-slate-500',
-          textContent: 'Tambahkan produk Lokal maupun Luar Negeri dari katalog.'
-        })
+        { className: 'py-12 text-center' },
+        el('p', { className: 'text-3xl', 'aria-hidden': 'true', textContent: '🛒' }),
+        el('p', { className: 'mt-3 text-base font-extrabold text-slate-900', textContent: 'Keranjang masih kosong' }),
+        el('p', { className: 'mt-1 text-sm text-slate-500', textContent: 'Yuk tambahkan produk favorit Anda dari Beranda atau Kategori.' })
       )
     );
     footer.replaceChildren(
       el('button', {
         type: 'button',
         'data-close-dialog': 'dialog-cart',
-        className: 'min-h-[46px] w-full rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white',
-        textContent: 'Belanja Sekarang'
+        className: 'btn-bay-red min-h-[46px] w-full rounded-full px-4 py-2.5 text-sm font-extrabold',
+        textContent: 'Mulai Belanja'
       })
     );
     return;
   }
+
+  const allSelected = cart.every((it) => it.selected !== false);
+
+  const selectBar = el(
+    'div',
+    { className: 'mb-3 flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs' },
+    el(
+      'label',
+      { className: 'flex cursor-pointer items-center gap-2 font-bold text-slate-800' },
+      el('input', {
+        type: 'checkbox',
+        className: 'bs-checkbox',
+        checked: allSelected,
+        onChange: (e) => onToggleAll(e.target.checked)
+      }),
+      `Pilih Semua (${cart.length})`
+    ),
+    summary.selectedCount > 0
+      ? el('button', {
+          type: 'button',
+          className: 'font-bold text-[#e11d2e] hover:underline',
+          textContent: `Hapus (${summary.selectedCount})`,
+          onClick: onRemoveSelected
+        })
+      : null
+  );
 
   const list = el(
     'ul',
@@ -576,42 +960,46 @@ export function renderCartModal(cart, summary, { onUpdateQty, onRemove, onOpenCh
       const meta = originMeta(item.o, item.c);
       return el(
         'li',
-        { className: 'flex gap-3 rounded-2xl border border-slate-200 p-3' },
-        createProductImage(item.img, item.n, 'h-16 w-16 shrink-0 rounded-xl bg-slate-100 object-cover', false),
+        { className: 'flex items-center gap-2.5 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm' },
+        el('input', {
+          type: 'checkbox',
+          className: 'bs-checkbox shrink-0',
+          checked: item.selected !== false,
+          'aria-label': `Pilih ${item.n}`,
+          onChange: () => onToggleSelect(item.id)
+        }),
+        createProductImage(item.img, item.n, 'h-16 w-16 shrink-0 rounded-xl bg-slate-100 object-cover border border-slate-100', false),
         el(
           'div',
           { className: 'min-w-0 flex-1' },
-          el('span', {
-            className: `inline-block rounded-full border px-2 py-0.5 text-[10px] font-bold ${meta.badgeClass}`,
-            textContent: meta.fullLabel
-          }),
-          el('p', { className: 'mt-1 truncate text-sm font-bold text-slate-900', textContent: item.n }),
-          el('p', { className: 'text-xs font-extrabold text-teal-700', textContent: formatRupiah(item.p) }),
+          el('span', { className: `inline-block rounded-full border px-2 py-0.5 text-[10px] font-bold ${meta.badgeClass}`, textContent: meta.label }),
+          el('p', { className: 'mt-0.5 truncate text-sm font-bold text-slate-900', textContent: item.n }),
+          el('p', { className: 'tabular-nums text-xs font-extrabold text-[#e11d2e]', textContent: formatRupiah(item.p) }),
           el(
             'div',
             { className: 'mt-2 flex items-center justify-between' },
             el(
               'div',
-              { className: 'flex items-center gap-1.5' },
+              { className: 'flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 p-0.5' },
               el('button', {
                 type: 'button',
-                'aria-label': `Kurangi jumlah ${item.n}`,
-                className: 'h-8 w-8 rounded-lg border border-slate-200 text-sm font-bold hover:bg-slate-100',
+                'aria-label': `Kurangi ${item.n}`,
+                className: 'h-7 w-7 rounded-md bg-white text-xs font-bold shadow-sm hover:bg-slate-100',
                 textContent: '−',
                 onClick: () => onUpdateQty(item.id, -1)
               }),
-              el('span', { className: 'w-6 text-center text-xs font-bold', textContent: String(item.qty) }),
+              el('span', { className: 'tabular-nums w-6 text-center text-xs font-extrabold', textContent: String(item.qty) }),
               el('button', {
                 type: 'button',
-                'aria-label': `Tambah jumlah ${item.n}`,
-                className: 'h-8 w-8 rounded-lg border border-slate-200 text-sm font-bold hover:bg-slate-100',
+                'aria-label': `Tambah ${item.n}`,
+                className: 'h-7 w-7 rounded-md bg-white text-xs font-bold shadow-sm hover:bg-slate-100',
                 textContent: '+',
                 onClick: () => onUpdateQty(item.id, 1)
               })
             ),
             el('button', {
               type: 'button',
-              className: 'text-xs font-semibold text-rose-600 hover:underline',
+              className: 'text-xs font-bold text-slate-400 hover:text-[#e11d2e]',
               textContent: 'Hapus',
               onClick: () => onRemove(item.id)
             })
@@ -621,47 +1009,52 @@ export function renderCartModal(cart, summary, { onUpdateQty, onRemove, onOpenCh
     })
   );
 
-  body.replaceChildren(list);
+  body.replaceChildren(selectBar, list);
 
   const originNote =
-    summary.hasLokal && summary.hasGlobal
-      ? 'Pengiriman gabungan: paket Lokal & Luar Negeri akan diproses terpisah sesuai estimasi asal.'
-      : summary.hasGlobal
+    summary.selectedHasLokal && summary.selectedHasGlobal
+      ? 'Paket Lokal & Luar Negeri akan diproses terpisah sesuai estimasi asal.'
+      : summary.selectedHasGlobal
         ? 'Pengiriman internasional (estimasi 5–15 hari kerja).'
         : 'Pengiriman domestik cepat (estimasi 1–4 hari kerja).';
 
-  footer.replaceChildren(
-    el('p', { className: 'mb-2 text-[11px] font-medium text-slate-600', textContent: originNote }),
+  const footerNodes = [
+    summary.selectedCount > 0
+      ? el('p', { className: 'mb-2 text-[11px] font-medium text-slate-500', textContent: originNote })
+      : null,
     el(
       'div',
       { className: 'mb-3 flex items-center justify-between' },
-      el('span', { className: 'text-sm font-semibold text-slate-600', textContent: `Total (${summary.totalItems} barang)` }),
-      el('span', { className: 'text-lg font-extrabold text-slate-900', textContent: formatRupiah(summary.totalPrice) })
+      el('span', { className: 'text-sm font-semibold text-slate-600', textContent: 'Total Belanja' }),
+      el('span', { className: 'tabular-nums text-lg font-extrabold text-slate-900', textContent: formatRupiah(summary.selectedPrice) })
     ),
     el('button', {
       type: 'button',
-      className: 'min-h-[48px] w-full rounded-xl bg-teal-700 px-4 py-3 text-sm font-bold text-white shadow-sm hover:bg-teal-800',
-      textContent: 'Lanjut ke Checkout',
+      disabled: summary.selectedCount === 0,
+      className: 'btn-bay-red min-h-[48px] w-full rounded-full px-4 py-3 text-sm font-extrabold',
+      textContent: summary.selectedCount > 0 ? `Checkout (${summary.selectedQty}) →` : 'Pilih Produk Terlebih Dahulu',
       onClick: onOpenCheckout
     })
-  );
+  ].filter(Boolean);
+
+  footer.replaceChildren(...footerNodes);
 }
 
-export function renderCheckoutSummary(cart, summary) {
+export function renderCheckoutSummary(items, summary) {
   const box = document.getElementById('checkout-summary-box');
   if (!box) return;
 
   box.replaceChildren(
-    el('p', { className: 'font-bold text-slate-900', textContent: `Ringkasan (${summary.totalItems} produk)` }),
+    el('p', { className: 'font-extrabold text-slate-900', textContent: `Ringkasan (${summary.selectedQty} barang dipilih)` }),
     el(
       'ul',
       { className: 'mt-2 space-y-1 text-xs text-slate-600' },
-      cart.map((item) =>
+      items.map((item) =>
         el(
           'li',
           { className: 'flex justify-between gap-2' },
           el('span', { className: 'truncate', textContent: `${item.qty}× ${item.n}` }),
-          el('span', { className: 'shrink-0 font-semibold text-slate-800', textContent: formatRupiah(item.p * item.qty) })
+          el('span', { className: 'tabular-nums shrink-0 font-bold text-slate-800', textContent: formatRupiah(item.p * item.qty) })
         )
       )
     ),
@@ -669,13 +1062,60 @@ export function renderCheckoutSummary(cart, summary) {
       'div',
       { className: 'mt-2.5 flex justify-between border-t border-slate-200 pt-2 font-extrabold text-slate-900' },
       el('span', { textContent: 'Total Bayar' }),
-      el('span', { className: 'text-teal-700', textContent: formatRupiah(summary.totalPrice) })
+      el('span', { className: 'tabular-nums text-[#e11d2e]', textContent: formatRupiah(summary.selectedPrice) })
     )
   );
 }
 
+export function renderOrderSuccessModal(order) {
+  const idEl = document.getElementById('order-success-id');
+  const totalEl = document.getElementById('order-success-total');
+  if (idEl) idEl.textContent = order?.id || '-';
+  if (totalEl) totalEl.textContent = formatRupiah(order?.total || 0);
+}
+
+export function renderNotificationsModal(notifications, readIds) {
+  const listEl = document.getElementById('notifications-list');
+  const badge = document.getElementById('notif-count-badge');
+  if (!listEl) return;
+
+  const readSet = new Set(readIds || []);
+  const unreadCount = notifications.filter((n) => !readSet.has(n.id)).length;
+  if (badge) {
+    badge.hidden = unreadCount === 0;
+    badge.textContent = String(unreadCount);
+  }
+
+  if (!notifications.length) {
+    listEl.replaceChildren(
+      el('p', { className: 'py-8 text-center text-sm text-slate-500', textContent: 'Belum ada notifikasi baru.' })
+    );
+    return;
+  }
+
+  listEl.replaceChildren(
+    ...notifications.map((n) => {
+      const unread = !readSet.has(n.id);
+      return el(
+        'div',
+        {
+          className: `rounded-2xl border p-3.5 ${unread ? 'border-rose-200 bg-rose-50/70' : 'border-slate-200 bg-white'}`
+        },
+        el(
+          'div',
+          { className: 'flex items-start justify-between gap-2' },
+          el('p', { className: 'text-xs font-extrabold text-slate-900', textContent: n.title }),
+          unread ? el('span', { className: 'h-2 w-2 shrink-0 rounded-full bg-[#e11d2e] mt-1', 'aria-hidden': 'true' }) : null
+        ),
+        el('p', { className: 'mt-1 text-xs leading-relaxed text-slate-600', textContent: n.body }),
+        n.time ? el('p', { className: 'mt-1 text-[10px] font-semibold text-slate-400', textContent: n.time }) : null
+      );
+    })
+  );
+}
+
 /* ==========================================================================
-   Lacak Pesanan & Panel Admin
+   Lacak Pesanan (4-Step Emerald Progress Timeline — Image 2)
    ========================================================================== */
 export function renderRecentOrderPills(orderIds, activeOrderId, onSelect) {
   const wrap = document.getElementById('recent-orders-wrap');
@@ -694,8 +1134,8 @@ export function renderRecentOrderPills(orderIds, activeOrderId, onSelect) {
         type: 'button',
         className:
           id === activeOrderId
-            ? 'rounded-lg bg-teal-700 px-3 py-1.5 font-mono text-xs font-bold text-white'
-            : 'rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 font-mono text-xs font-semibold text-slate-700 hover:bg-slate-100',
+            ? 'rounded-full bg-[#e11d2e] px-3 py-1.5 font-mono text-xs font-bold text-white shadow-sm'
+            : 'rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 font-mono text-xs font-semibold text-slate-700 hover:bg-slate-100',
         textContent: id,
         onClick: () => onSelect(id)
       })
@@ -715,249 +1155,101 @@ export function renderTrackedOrder(order, searchedId) {
   card.hidden = false;
   if (!order) {
     card.replaceChildren(
-      el('p', { className: 'text-sm font-bold text-slate-800', textContent: `Pesanan ${searchedId} tidak ditemukan.` }),
-      el('p', {
-        className: 'mt-1 text-xs text-slate-500',
-        textContent: 'Pastikan ID pesanan benar atau checkout terlebih dahulu.'
-      })
+      el(
+        'div',
+        { className: 'rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center' },
+        el('p', { className: 'text-sm font-extrabold text-slate-800', textContent: `Pesanan ${searchedId} tidak ditemukan.` }),
+        el('p', { className: 'mt-1 text-xs text-slate-500', textContent: 'Pastikan No. Pesanan sudah benar atau checkout terlebih dahulu.' })
+      )
     );
     return;
   }
+
+  const steps = ['Menunggu', 'Diproses', 'Dikirim', 'Selesai'];
+  const isCanceled = order.status === 'Dibatalkan';
+  const activeIdx = Math.max(0, steps.indexOf(order.status));
+
+  const heroHeader = el(
+    'div',
+    { className: 'flex flex-col items-center rounded-2xl border border-slate-200 bg-slate-50 p-5 text-center' },
+    el(
+      'div',
+      {
+        className: `flex h-14 w-14 items-center justify-center rounded-full text-2xl font-extrabold text-white shadow-md ${isCanceled ? 'bg-rose-600' : 'bg-emerald-500'}`
+      },
+      isCanceled ? '✕' : '✓'
+    ),
+    el('p', {
+      className: 'mt-2.5 text-lg font-extrabold text-slate-900',
+      textContent: isCanceled ? 'Pesanan Dibatalkan' : `Pesanan ${order.status}`
+    }),
+    el('p', {
+      className: 'mt-0.5 text-xs text-slate-500',
+      textContent: isCanceled ? 'Hubungi layanan bantuan jika ini tidak sesuai.' : `No. Pesanan: ${order.id}`
+    }),
+    !isCanceled
+      ? el(
+          'div',
+          { className: 'mt-5 grid w-full max-w-lg grid-cols-4 gap-1' },
+          steps.map((st, idx) => {
+            const done = idx <= activeIdx;
+            return el(
+              'div',
+              { className: 'flex flex-col items-center gap-1.5' },
+              el('div', {
+                className: `flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-extrabold ${done ? 'bg-emerald-500 text-white shadow-sm' : 'bg-slate-200 text-slate-500'}`
+              }, done ? '✓' : String(idx + 1)),
+              el('span', { className: `text-[10px] font-bold ${done ? 'text-emerald-700' : 'text-slate-400'}`, textContent: st })
+            );
+          })
+        )
+      : null
+  );
 
   card.replaceChildren(
     el(
       'div',
-      { className: 'flex flex-wrap items-center justify-between gap-2' },
+      { className: 'space-y-4' },
+      heroHeader,
       el(
         'div',
-        {},
-        el('p', { className: 'font-mono text-sm font-extrabold text-slate-900', textContent: order.id }),
-        el('p', { className: 'text-xs text-slate-500', textContent: formatDateTime(order.ts) })
-      ),
-      el('span', {
-        className: `rounded-full border px-3 py-1 text-xs font-bold ${statusBadgeClass(order.status)}`,
-        textContent: order.status
-      })
-    ),
-    el(
-      'div',
-      { className: 'mt-3 space-y-1 border-t border-slate-200 pt-3 text-xs text-slate-700' },
-      el('p', { textContent: `Penerima: ${order.name} (${order.phone})` }),
-      el('p', { textContent: `Alamat: ${order.addr}` }),
-      el('p', { textContent: `Pembayaran: ${order.pay || '-'}` })
-    ),
-    el(
-      'ul',
-      { className: 'mt-3 space-y-1.5 border-t border-slate-200 pt-3 text-xs' },
-      normalizeOrderItems(order.items).map((it) =>
-        el(
-          'li',
-          { className: 'flex justify-between gap-2' },
-          el('span', { textContent: `${it.qty}× ${it.n} (${it.o === 'global' ? 'Luar Negeri' : 'Lokal'})` }),
-          el('span', { className: 'font-bold text-slate-900', textContent: formatRupiah(it.p * it.qty) })
-        )
-      )
-    ),
-    el(
-      'div',
-      { className: 'mt-3 flex justify-between border-t border-slate-200 pt-3 text-sm font-extrabold text-slate-900' },
-      el('span', { textContent: 'Total Pesanan' }),
-      el('span', { className: 'text-teal-700', textContent: formatRupiah(order.total) })
-    )
-  );
-}
-
-export function renderAdminOrders(orders, onStatusChange, statusFilter = 'all') {
-  const listEl = document.getElementById('admin-orders-list');
-  const countEl = document.getElementById('admin-orders-count');
-  const summaryEl = document.getElementById('admin-orders-summary');
-  if (!listEl || !countEl) return;
-
-  countEl.textContent = String(orders.length);
-
-  if (summaryEl) {
-    const pendingCount = orders.filter((o) => o.status === 'Menunggu' || o.status === 'Diproses').length;
-    const totalRevenue = orders
-      .filter((o) => o.status !== 'Dibatalkan')
-      .reduce((sum, o) => sum + (Number(o.total) || 0), 0);
-
-    summaryEl.replaceChildren(
-      el(
-        'div',
-        { className: 'rounded-xl border border-slate-200 bg-slate-50 p-3' },
-        el('p', { className: 'text-[11px] font-bold uppercase text-slate-500', textContent: 'Total Pesanan' }),
-        el('p', { className: 'mt-0.5 text-lg font-extrabold text-slate-900', textContent: String(orders.length) })
-      ),
-      el(
-        'div',
-        { className: 'rounded-xl border border-amber-200 bg-amber-50 p-3' },
-        el('p', { className: 'text-[11px] font-bold uppercase text-amber-800', textContent: 'Perlu Diproses' }),
-        el('p', { className: 'mt-0.5 text-lg font-extrabold text-amber-900', textContent: String(pendingCount) })
-      ),
-      el(
-        'div',
-        { className: 'col-span-2 rounded-xl border border-teal-200 bg-teal-50 p-3 sm:col-span-1' },
-        el('p', { className: 'text-[11px] font-bold uppercase text-teal-800', textContent: 'Omzet Dimuat' }),
-        el('p', { className: 'mt-0.5 text-lg font-extrabold text-teal-900', textContent: formatRupiah(totalRevenue) })
-      )
-    );
-  }
-
-  const visibleOrders =
-    statusFilter && statusFilter !== 'all'
-      ? orders.filter((o) => o.status === statusFilter)
-      : orders;
-
-  if (!visibleOrders.length) {
-    listEl.replaceChildren(
-      el('p', {
-        className: 'rounded-xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500',
-        textContent:
-          orders.length && statusFilter !== 'all'
-            ? `Tidak ada pesanan dengan status "${statusFilter}".`
-            : 'Belum ada pesanan masuk.'
-      })
-    );
-    return;
-  }
-
-  const statuses = ['Menunggu', 'Diproses', 'Dikirim', 'Selesai', 'Dibatalkan'];
-
-  listEl.replaceChildren(
-    ...visibleOrders.map((order) => {
-      const selectEl = el(
-        'select',
-        {
-          'aria-label': `Ubah status pesanan ${order.id}`,
-          className: 'min-h-[36px] rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-800',
-          onChange: (e) => onStatusChange(order.id, e.target.value)
-        },
-        statuses.map((st) => el('option', { value: st, textContent: st, selected: st === order.status }))
-      );
-
-      return el(
-        'div',
-        { className: 'rounded-2xl border border-slate-200 bg-slate-50/70 p-4 text-xs shadow-sm' },
+        { className: 'rounded-2xl border border-slate-200 bg-white p-4 text-xs text-slate-700 space-y-1.5' },
         el(
           'div',
-          { className: 'flex flex-wrap items-center justify-between gap-2' },
-          el(
-            'div',
-            {},
-            el('span', { className: 'font-mono text-sm font-extrabold text-slate-900', textContent: order.id }),
-            el('span', { className: 'ml-2 text-slate-500', textContent: formatDateTime(order.ts) })
-          ),
-          el(
-            'div',
-            { className: 'flex items-center gap-2' },
-            el('span', {
-              className: `rounded-full border px-2.5 py-0.5 font-bold ${statusBadgeClass(order.status)}`,
-              textContent: order.status
-            }),
-            selectEl
-          )
+          { className: 'flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100' },
+          el('span', { className: 'font-mono text-sm font-extrabold text-slate-900', textContent: order.id }),
+          el('span', { className: `rounded-full border px-2.5 py-0.5 font-bold ${statusBadgeClass(order.status)}`, textContent: order.status })
         ),
-        el(
-          'div',
-          { className: 'mt-2.5 space-y-1 border-t border-slate-200/80 pt-2.5 text-slate-700' },
-          el('p', { className: 'font-bold text-slate-900', textContent: `${order.name} • ${order.phone}` }),
-          el('p', { textContent: `Alamat: ${order.addr}` }),
-          el('p', { textContent: `Pembayaran: ${order.pay || '-'}${order.note ? ` • Catatan: ${order.note}` : ''}` })
-        ),
+        el('p', { textContent: `Waktu Order: ${formatDateTime(order.ts)}` }),
+        el('p', { textContent: `Penerima: ${order.name} (${order.phone})` }),
+        el('p', { textContent: `Alamat: ${order.addr}` }),
+        el('p', { textContent: `Pembayaran: ${order.pay || '-'}` }),
+        order.note ? el('p', { textContent: `Catatan: ${order.note}` }) : null,
         el(
           'ul',
-          { className: 'mt-2.5 space-y-1 border-t border-slate-200/80 pt-2.5' },
+          { className: 'mt-2 space-y-1.5 border-t border-slate-100 pt-2.5' },
           normalizeOrderItems(order.items).map((it) =>
             el(
               'li',
-              { className: 'flex justify-between gap-2 text-slate-700' },
+              { className: 'flex justify-between gap-2' },
               el('span', { textContent: `${it.qty}× ${it.n} (${it.o === 'global' ? 'Luar Negeri' : 'Lokal'})` }),
-              el('span', { className: 'shrink-0 font-bold text-slate-900', textContent: formatRupiah(it.p * it.qty) })
+              el('span', { className: 'tabular-nums font-bold text-slate-900', textContent: formatRupiah(it.p * it.qty) })
             )
           )
         ),
         el(
           'div',
-          { className: 'mt-2.5 flex items-center justify-between border-t border-slate-200 pt-2.5 text-sm font-extrabold' },
-          el('span', { className: 'text-slate-700', textContent: 'Total Pesanan' }),
-          el('span', { className: 'text-teal-700', textContent: formatRupiah(order.total) })
+          { className: 'flex justify-between border-t border-slate-200 pt-2.5 text-sm font-extrabold text-slate-900' },
+          el('span', { textContent: 'Total Pesanan' }),
+          el('span', { className: 'tabular-nums text-[#e11d2e]', textContent: formatRupiah(order.total) })
         )
-      );
-    })
-  );
-}
-
-export function renderAdminProducts(products, actions, { totalCount = products.length } = {}) {
-  const listEl = document.getElementById('admin-products-list');
-  const countEl = document.getElementById('admin-products-count');
-  if (!listEl || !countEl) return;
-
-  const onEdit = typeof actions === 'object' ? actions?.onEdit : null;
-  const onDelete = typeof actions === 'function' ? actions : actions?.onDelete;
-
-  countEl.textContent = String(totalCount);
-
-  if (!products.length) {
-    listEl.replaceChildren(
-      el('li', {
-        className: 'py-8 text-center text-sm text-slate-500',
-        textContent: totalCount ? 'Tidak ada produk yang cocok dengan filter pencarian.' : 'Belum ada produk di katalog.'
-      })
-    );
-    return;
-  }
-
-  listEl.replaceChildren(
-    ...products.map((product) => {
-      const meta = originMeta(product.o, product.c);
-      return el(
-        'li',
-        { className: 'flex flex-wrap items-center justify-between gap-3 py-3' },
-        el(
-          'div',
-          { className: 'flex min-w-0 flex-1 items-center gap-3' },
-          createProductImage(product.img, product.n, 'h-14 w-14 shrink-0 rounded-xl bg-slate-100 object-cover border border-slate-200', true),
-          el(
-            'div',
-            { className: 'min-w-0' },
-            el('p', { className: 'truncate text-sm font-bold text-slate-900', textContent: product.n }),
-            el('p', {
-              className: 'mt-0.5 text-xs font-semibold text-teal-700',
-              textContent: `${formatRupiah(product.p)} • ${product.cat}`
-            }),
-            el('p', {
-              className: 'mt-0.5 truncate text-[11px] text-slate-500',
-              textContent: `${meta.fullLabel} • ID: ${product.id}`
-            })
-          )
-        ),
-        el(
-          'div',
-          { className: 'flex shrink-0 items-center gap-2' },
-          onEdit
-            ? el('button', {
-                type: 'button',
-                className: 'min-h-[40px] rounded-xl border border-teal-200 bg-teal-50 px-3 py-2 text-xs font-bold text-teal-800 hover:bg-teal-100 transition',
-                textContent: 'Edit',
-                onClick: () => onEdit(product)
-              })
-            : null,
-          onDelete
-            ? el('button', {
-                type: 'button',
-                className: 'min-h-[40px] rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 transition',
-                textContent: 'Hapus',
-                onClick: () => onDelete(product)
-              })
-            : null
-        )
-      );
-    })
+      )
+    )
   );
 }
 
 /* ==========================================================================
-   Akun Pengguna (Header Badge, Profil, & Riwayat Pesanan Akun)
+   Akun Pengguna & Wishlist
    ========================================================================== */
 export function renderHeaderAccountState(user) {
   const avatarBox = document.getElementById('header-account-avatar');
@@ -966,8 +1258,7 @@ export function renderHeaderAccountState(user) {
 
   if (!user) {
     label.textContent = 'Masuk';
-    avatarBox.className =
-      'inline-flex h-6 w-6 items-center justify-center rounded-full bg-teal-100 text-xs font-extrabold text-teal-800';
+    avatarBox.className = 'inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-100 text-xs font-extrabold text-[#e11d2e]';
     avatarBox.textContent = '👤';
     return;
   }
@@ -976,23 +1267,15 @@ export function renderHeaderAccountState(user) {
   if (user.photoURL) {
     avatarBox.className = 'inline-flex h-6 w-6 overflow-hidden rounded-full bg-slate-200';
     avatarBox.replaceChildren(
-      el('img', {
-        src: safeImageUrl(user.photoURL),
-        alt: '',
-        className: 'h-full w-full object-cover',
-        width: 24,
-        height: 24
-      })
+      el('img', { src: safeImageUrl(user.photoURL), alt: '', className: 'h-full w-full object-cover', width: 24, height: 24 })
     );
   } else {
-    const initial = (user.displayName || user.email || 'B').charAt(0).toUpperCase();
-    avatarBox.className =
-      'inline-flex h-6 w-6 items-center justify-center rounded-full bg-teal-700 text-xs font-extrabold text-white';
-    avatarBox.textContent = initial;
+    avatarBox.className = 'inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#e11d2e] text-xs font-extrabold text-white';
+    avatarBox.textContent = (user.displayName || user.email || 'B').charAt(0).toUpperCase();
   }
 }
 
-export function renderAccountView(user, profile) {
+export function renderAccountView(user, profile, isAdmin = false) {
   const guestCard = document.getElementById('account-guest-card');
   const userPanel = document.getElementById('account-user-panel');
   if (!guestCard || !userPanel) return;
@@ -1010,23 +1293,25 @@ export function renderAccountView(user, profile) {
   const nameEl = document.getElementById('account-user-name');
   const emailEl = document.getElementById('account-user-email');
   const uidEl = document.getElementById('account-user-uid');
+  const roleBadge = document.getElementById('account-role-badge');
   const verifyBadge = document.getElementById('account-verify-badge');
   const resendBtn = document.getElementById('account-resend-verify-btn');
 
-  if (nameEl) nameEl.textContent = user.displayName || 'Pengguna Baypall';
+  if (nameEl) nameEl.textContent = user.displayName || 'Pengguna Bay Shop';
   if (emailEl) emailEl.textContent = user.email || '-';
   if (uidEl) uidEl.textContent = user.uid || '-';
+
+  if (roleBadge) {
+    roleBadge.className = isAdmin
+      ? 'inline-flex items-center gap-1 rounded-full bg-[#0b0f19] px-2.5 py-0.5 text-[10px] font-extrabold text-amber-400'
+      : 'inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-extrabold text-amber-900';
+    roleBadge.textContent = isAdmin ? '👑 Admin & Seller' : '★ Premium Member';
+  }
 
   if (avatarBox) {
     if (user.photoURL) {
       avatarBox.replaceChildren(
-        el('img', {
-          src: safeImageUrl(user.photoURL),
-          alt: user.displayName || 'Foto profil',
-          className: 'h-full w-full object-cover',
-          width: 56,
-          height: 56
-        })
+        el('img', { src: safeImageUrl(user.photoURL), alt: user.displayName || 'Foto profil', className: 'h-full w-full object-cover', width: 64, height: 64 })
       );
     } else {
       avatarBox.textContent = (user.displayName || user.email || 'B').charAt(0).toUpperCase();
@@ -1035,13 +1320,11 @@ export function renderAccountView(user, profile) {
 
   if (verifyBadge && resendBtn) {
     if (user.emailVerified) {
-      verifyBadge.className =
-        'inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800';
-      verifyBadge.textContent = 'Email Terverifikasi';
+      verifyBadge.className = 'inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800';
+      verifyBadge.textContent = '✓ Email Terverifikasi';
       resendBtn.hidden = true;
     } else {
-      verifyBadge.className =
-        'inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-900';
+      verifyBadge.className = 'inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold text-amber-900';
       verifyBadge.textContent = 'Belum Verifikasi Email';
       resendBtn.hidden = false;
     }
@@ -1061,10 +1344,7 @@ export function renderAccountOrdersList(orders, onTrackOrder) {
 
   if (!orders.length) {
     container.replaceChildren(
-      el('p', {
-        className: 'rounded-xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500',
-        textContent: 'Belum ada riwayat pesanan yang terhubung ke akun ini.'
-      })
+      el('p', { className: 'rounded-2xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500', textContent: 'Belum ada riwayat pesanan di akun ini.' })
     );
     return;
   }
@@ -1073,7 +1353,7 @@ export function renderAccountOrdersList(orders, onTrackOrder) {
     ...orders.map((order) =>
       el(
         'div',
-        { className: 'flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-xs' },
+        { className: 'flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 text-xs' },
         el(
           'div',
           { className: 'min-w-0' },
@@ -1086,13 +1366,10 @@ export function renderAccountOrdersList(orders, onTrackOrder) {
         el(
           'div',
           { className: 'flex items-center gap-2' },
-          el('span', {
-            className: `rounded-full border px-2.5 py-0.5 font-bold ${statusBadgeClass(order.status)}`,
-            textContent: order.status
-          }),
+          el('span', { className: `rounded-full border px-2.5 py-0.5 font-bold ${statusBadgeClass(order.status)}`, textContent: order.status }),
           el('button', {
             type: 'button',
-            className: 'rounded-lg bg-teal-700 px-3 py-1.5 font-bold text-white hover:bg-teal-800',
+            className: 'btn-bay-red rounded-full px-3.5 py-1.5 font-extrabold',
             textContent: 'Lacak',
             onClick: () => onTrackOrder(order.id)
           })
@@ -1102,18 +1379,432 @@ export function renderAccountOrdersList(orders, onTrackOrder) {
   );
 }
 
-/**
- * Menampilkan/menyembunyikan tombol navigasi Admin di header desktop & bottom nav seluler.
- */
+export function renderWishlistGrid(products, { onSelectProduct, onQuickAdd, onToggleWishlist }) {
+  const grid = document.getElementById('account-wishlist-grid');
+  const countEl = document.getElementById('account-wishlist-count');
+  if (countEl) countEl.textContent = String(products.length);
+  if (!grid) return;
+
+  if (!products.length) {
+    grid.replaceChildren(
+      el('li', {
+        className: 'col-span-full rounded-2xl border border-dashed border-slate-200 p-8 text-center text-sm text-slate-500',
+        textContent: 'Belum ada produk di Wishlist. Tekan ikon ❤️ pada produk favorit Anda.'
+      })
+    );
+    return;
+  }
+
+  const wishSet = new Set(products.map((p) => p.id));
+  grid.replaceChildren(
+    ...products.map((p) => createProductCardNode(p, wishSet, { onSelectProduct, onQuickAdd, onToggleWishlist }))
+  );
+}
+
 export function setAdminNavVisibility(isAdmin) {
   const desktopBtn = document.getElementById('nav-admin-desktop');
-  const mobileItem = document.getElementById('nav-admin-mobile-item');
-  const mobileList = document.getElementById('mobile-nav-list');
+  const mobileHeaderBtn = document.getElementById('header-admin-mobile-btn');
+  const accountBtn = document.getElementById('account-open-admin-btn');
 
   if (desktopBtn) desktopBtn.hidden = !isAdmin;
-  if (mobileItem) mobileItem.hidden = !isAdmin;
-  if (mobileList) {
-    mobileList.classList.toggle('grid-cols-5', Boolean(isAdmin));
-    mobileList.classList.toggle('grid-cols-4', !isAdmin);
+  if (mobileHeaderBtn) mobileHeaderBtn.hidden = !isAdmin;
+  if (accountBtn) accountBtn.hidden = !isAdmin;
+}
+
+/* ==========================================================================
+   SELLER CENTER / ADMIN DASHBOARD (Image 3)
+   ========================================================================== */
+function buildSparklineSvg(values) {
+  const safeVals = values.length >= 2 ? values : [10, 22, 18, 30, 28, 42, 38];
+  const w = 320;
+  const h = 58;
+  const max = Math.max(...safeVals, 1);
+  const pts = safeVals.map((v, i) => {
+    const x = (i / (safeVals.length - 1)) * w;
+    const y = h - 6 - (v / max) * (h - 14);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  });
+  const areaPts = `0,${h} ${pts.join(' ')} ${w},${h}`;
+
+  return svgEl(
+    'svg',
+    { viewBox: `0 0 ${w} ${h}`, class: 'h-full w-full', preserveAspectRatio: 'none', 'aria-hidden': 'true' },
+    svgEl('polygon', { points: areaPts, fill: 'rgba(255,255,255,0.22)' }),
+    svgEl('polyline', { points: pts.join(' '), fill: 'none', stroke: '#ffffff', 'stroke-width': '2.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })
+  );
+}
+
+function buildSalesChartSvg(orders) {
+  const activeOrders = orders.filter((o) => o.status !== 'Dibatalkan');
+  const bucketMap = new Map();
+  const now = new Date();
+  for (let i = 6; i >= 0; i -= 1) {
+    const d = new Date(now);
+    d.setDate(now.getDate() - i);
+    const key = d.toISOString().slice(0, 10);
+    const label = new Intl.DateTimeFormat('id-ID', { weekday: 'short' }).format(d);
+    bucketMap.set(key, { label, total: 0, count: 0 });
   }
+
+  for (const o of activeOrders) {
+    if (!o.ts) continue;
+    const key = new Date(o.ts).toISOString().slice(0, 10);
+    if (bucketMap.has(key)) {
+      const b = bucketMap.get(key);
+      b.total += Number(o.total) || 0;
+      b.count += 1;
+    }
+  }
+
+  const bars = Array.from(bucketMap.values());
+  const maxVal = Math.max(...bars.map((b) => b.total), 1);
+
+  return el(
+    'div',
+    { className: 'grid h-44 grid-cols-7 items-end gap-2 pt-4' },
+    bars.map((b) => {
+      const pct = b.total > 0 ? Math.max(12, Math.round((b.total / maxVal) * 100)) : 4;
+      return el(
+        'div',
+        { className: 'flex h-full flex-col items-center justify-end gap-1.5', title: `${b.label}: ${formatRupiah(b.total)} (${b.count} pesanan)` },
+        el('div', {
+          className: `w-full max-w-[38px] rounded-t-xl transition-all duration-300 ${b.total > 0 ? 'bg-gradient-to-t from-[#be123c] to-[#ef233c] shadow-sm' : 'bg-slate-200'}`,
+          style: `height:${pct}%`
+        }),
+        el('span', { className: 'text-[10px] font-bold text-slate-500', textContent: b.label })
+      );
+    })
+  );
+}
+
+export function renderAdminDashboard({ products, orders, onQuickEdit }) {
+  const revEl = document.getElementById('dash-total-revenue');
+  const metaEl = document.getElementById('dash-orders-meta');
+  const sparkEl = document.getElementById('dash-hero-sparkline');
+  const kpiGrid = document.getElementById('dash-kpi-grid');
+  const chartEl = document.getElementById('dash-sales-chart');
+  const popList = document.getElementById('dash-popular-products');
+
+  const activeOrders = orders.filter((o) => o.status !== 'Dibatalkan');
+  const totalRevenue = activeOrders.reduce((s, o) => s + (Number(o.total) || 0), 0);
+  const pendingCount = orders.filter((o) => o.status === 'Menunggu' || o.status === 'Diproses').length;
+  const doneCount = orders.filter((o) => o.status === 'Selesai').length;
+  const avgOrder = activeOrders.length ? Math.round(totalRevenue / activeOrders.length) : 0;
+
+  if (revEl) revEl.textContent = formatRupiah(totalRevenue);
+  if (metaEl) metaEl.textContent = `${orders.length} pesanan dipantau • ${doneCount} selesai`;
+
+  if (sparkEl) {
+    const revSeries = activeOrders
+      .slice()
+      .reverse()
+      .slice(-8)
+      .map((o) => Number(o.total) || 0);
+    sparkEl.replaceChildren(buildSparklineSvg(revSeries));
+  }
+
+  if (kpiGrid) {
+    kpiGrid.replaceChildren(
+      el(
+        'div',
+        { className: 'rounded-2xl border border-slate-200 bg-white p-4 shadow-sm' },
+        el('p', { className: 'text-[11px] font-bold uppercase text-slate-500', textContent: 'Pesanan Masuk' }),
+        el('p', { className: 'tabular-nums mt-1 text-2xl font-extrabold text-slate-900', textContent: String(orders.length) }),
+        el('p', { className: 'mt-0.5 text-[11px] font-semibold text-emerald-600', textContent: 'Real-time RTDB' })
+      ),
+      el(
+        'div',
+        { className: 'rounded-2xl border border-amber-200 bg-amber-50 p-4 shadow-sm' },
+        el('p', { className: 'text-[11px] font-bold uppercase text-amber-800', textContent: 'Perlu Diproses' }),
+        el('p', { className: 'tabular-nums mt-1 text-2xl font-extrabold text-amber-900', textContent: String(pendingCount) }),
+        el('p', { className: 'mt-0.5 text-[11px] font-semibold text-amber-700', textContent: 'Menunggu & Diproses' })
+      ),
+      el(
+        'div',
+        { className: 'rounded-2xl border border-slate-200 bg-white p-4 shadow-sm' },
+        el('p', { className: 'text-[11px] font-bold uppercase text-slate-500', textContent: 'Produk Aktif' }),
+        el('p', { className: 'tabular-nums mt-1 text-2xl font-extrabold text-slate-900', textContent: String(products.length) }),
+        el('p', { className: 'mt-0.5 text-[11px] font-semibold text-slate-500', textContent: 'Lokal & Global' })
+      ),
+      el(
+        'div',
+        { className: 'rounded-2xl border border-slate-200 bg-white p-4 shadow-sm' },
+        el('p', { className: 'text-[11px] font-bold uppercase text-slate-500', textContent: 'Rata-rata Order' }),
+        el('p', { className: 'tabular-nums mt-1 text-lg font-extrabold text-[#e11d2e] sm:text-xl', textContent: formatRupiah(avgOrder) }),
+        el('p', { className: 'mt-0.5 text-[11px] font-semibold text-slate-500', textContent: 'Per transaksi aktif' })
+      )
+    );
+  }
+
+  if (chartEl) {
+    chartEl.replaceChildren(buildSalesChartSvg(orders));
+  }
+
+  if (popList) {
+    const qtyMap = new Map();
+    for (const o of activeOrders) {
+      for (const it of normalizeOrderItems(o.items)) {
+        const key = it.id || it.n;
+        const curr = qtyMap.get(key) || { id: it.id, name: it.n, qty: 0, rev: 0 };
+        curr.qty += Number(it.qty) || 0;
+        curr.rev += (Number(it.p) || 0) * (Number(it.qty) || 0);
+        qtyMap.set(key, curr);
+      }
+    }
+
+    const ranked = Array.from(qtyMap.values())
+      .sort((a, b) => b.qty - a.qty)
+      .slice(0, 4);
+
+    if (!ranked.length) {
+      popList.replaceChildren(
+        ...products.slice(0, 4).map((p) =>
+          el(
+            'li',
+            { className: 'flex items-center justify-between gap-2.5 rounded-xl border border-slate-100 bg-slate-50 p-2.5' },
+            el('div', { className: 'flex min-w-0 items-center gap-2.5' },
+              createProductImage(p.img, p.n, 'h-10 w-10 shrink-0 rounded-lg object-cover border border-slate-200', true),
+              el('div', { className: 'min-w-0' },
+                el('p', { className: 'truncate text-xs font-bold text-slate-900', textContent: p.n }),
+                el('p', { className: 'tabular-nums text-[11px] font-extrabold text-[#e11d2e]', textContent: formatRupiah(p.p) })
+              )
+            ),
+            el('button', {
+              type: 'button',
+              className: 'shrink-0 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:border-rose-300 hover:text-[#e11d2e]',
+              textContent: 'Edit',
+              onClick: () => onQuickEdit(p)
+            })
+          )
+        )
+      );
+      return;
+    }
+
+    popList.replaceChildren(
+      ...ranked.map((row, idx) =>
+        el(
+          'li',
+          { className: 'flex items-center justify-between gap-2.5 rounded-xl border border-slate-100 bg-slate-50 p-2.5' },
+          el('div', { className: 'flex min-w-0 items-center gap-2.5' },
+            el('span', {
+              className: `flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold ${idx === 0 ? 'bg-[#e11d2e] text-white' : 'bg-slate-200 text-slate-700'}`,
+              textContent: String(idx + 1)
+            }),
+            el('div', { className: 'min-w-0' },
+              el('p', { className: 'truncate text-xs font-bold text-slate-900', textContent: row.name }),
+              el('p', { className: 'tabular-nums text-[10px] font-semibold text-slate-500', textContent: formatRupiah(row.rev) })
+            )
+          ),
+          el('span', { className: 'shrink-0 rounded-full bg-rose-100 px-2.5 py-0.5 text-[10px] font-extrabold text-[#e11d2e]', textContent: `${row.qty} terjual` })
+        )
+      )
+    );
+  }
+}
+
+export function renderAdminOrders(orders, actions, { statusFilter = 'all', queryText = '' } = {}) {
+  const listEl = document.getElementById('admin-orders-list');
+  const countEl = document.getElementById('admin-orders-count');
+  const summaryEl = document.getElementById('admin-orders-summary');
+  if (!listEl || !countEl) return;
+
+  const onStatusChange = typeof actions === 'function' ? actions : actions?.onStatusChange;
+  const onCopyDetail = typeof actions === 'object' ? actions?.onCopyDetail : null;
+
+  countEl.textContent = String(orders.length);
+
+  if (summaryEl) {
+    const pendingCount = orders.filter((o) => o.status === 'Menunggu' || o.status === 'Diproses').length;
+    const totalRevenue = orders
+      .filter((o) => o.status !== 'Dibatalkan')
+      .reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+
+    summaryEl.replaceChildren(
+      el('div', { className: 'rounded-2xl border border-slate-200 bg-slate-50 p-3' },
+        el('p', { className: 'text-[10px] font-bold uppercase text-slate-500', textContent: 'Total Pesanan' }),
+        el('p', { className: 'tabular-nums mt-0.5 text-lg font-extrabold text-slate-900', textContent: String(orders.length) })
+      ),
+      el('div', { className: 'rounded-2xl border border-amber-200 bg-amber-50 p-3' },
+        el('p', { className: 'text-[10px] font-bold uppercase text-amber-800', textContent: 'Perlu Diproses' }),
+        el('p', { className: 'tabular-nums mt-0.5 text-lg font-extrabold text-amber-900', textContent: String(pendingCount) })
+      ),
+      el('div', { className: 'col-span-2 rounded-2xl border border-rose-200 bg-rose-50 p-3 sm:col-span-1' },
+        el('p', { className: 'text-[10px] font-bold uppercase text-[#be123c]', textContent: 'Omzet Dimuat' }),
+        el('p', { className: 'tabular-nums mt-0.5 text-lg font-extrabold text-[#9f1239]', textContent: formatRupiah(totalRevenue) })
+      )
+    );
+  }
+
+  const q = String(queryText || '').trim().toLowerCase();
+  const visibleOrders = orders.filter((o) => {
+    if (statusFilter && statusFilter !== 'all' && o.status !== statusFilter) return false;
+    if (q) {
+      const hay = `${o.id} ${o.name} ${o.phone} ${o.addr}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (!visibleOrders.length) {
+    listEl.replaceChildren(
+      el('p', {
+        className: 'rounded-2xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500',
+        textContent: orders.length ? 'Tidak ada pesanan yang cocok dengan filter.' : 'Belum ada pesanan masuk.'
+      })
+    );
+    return;
+  }
+
+  const statuses = ['Menunggu', 'Diproses', 'Dikirim', 'Selesai', 'Dibatalkan'];
+
+  listEl.replaceChildren(
+    ...visibleOrders.map((order) => {
+      const selectEl = el(
+        'select',
+        {
+          'aria-label': `Ubah status pesanan ${order.id}`,
+          className: 'min-h-[36px] rounded-xl border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-800 focus:border-[#e11d2e] focus:outline-none',
+          onChange: (e) => onStatusChange?.(order.id, e.target.value)
+        },
+        statuses.map((st) => el('option', { value: st, textContent: st, selected: st === order.status }))
+      );
+
+      return el(
+        'div',
+        { className: 'rounded-2xl border border-slate-200 bg-slate-50/70 p-4 text-xs shadow-sm' },
+        el(
+          'div',
+          { className: 'flex flex-wrap items-center justify-between gap-2' },
+          el('div', {},
+            el('span', { className: 'font-mono text-sm font-extrabold text-slate-900', textContent: order.id }),
+            el('span', { className: 'ml-2 text-slate-500', textContent: formatDateTime(order.ts) })
+          ),
+          el('div', { className: 'flex flex-wrap items-center gap-2' },
+            el('span', { className: `rounded-full border px-2.5 py-0.5 font-bold ${statusBadgeClass(order.status)}`, textContent: order.status }),
+            selectEl
+          )
+        ),
+        el(
+          'div',
+          { className: 'mt-2.5 space-y-1 border-t border-slate-200/80 pt-2.5 text-slate-700' },
+          el('p', { className: 'font-bold text-slate-900', textContent: `${order.name} • ${order.phone}` }),
+          el('p', { textContent: `Alamat: ${order.addr}` }),
+          el('p', { textContent: `Pembayaran: ${order.pay || '-'}${order.note ? ` • Catatan: ${order.note}` : ''}` })
+        ),
+        el(
+          'ul',
+          { className: 'mt-2.5 space-y-1 border-t border-slate-200/80 pt-2.5' },
+          normalizeOrderItems(order.items).map((it) =>
+            el('li', { className: 'flex justify-between gap-2 text-slate-700' },
+              el('span', { textContent: `${it.qty}× ${it.n} (${it.o === 'global' ? 'Luar Negeri' : 'Lokal'})` }),
+              el('span', { className: 'tabular-nums shrink-0 font-bold text-slate-900', textContent: formatRupiah(it.p * it.qty) })
+            )
+          )
+        ),
+        el(
+          'div',
+          { className: 'mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2.5' },
+          el('div', { className: 'text-sm font-extrabold' },
+            el('span', { className: 'text-slate-600 mr-2', textContent: 'Total:' }),
+            el('span', { className: 'tabular-nums text-[#e11d2e]', textContent: formatRupiah(order.total) })
+          ),
+          onCopyDetail
+            ? el('button', {
+                type: 'button',
+                className: 'rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-bold text-slate-700 hover:border-rose-300 hover:text-[#e11d2e]',
+                textContent: 'Salin Detail Pesanan',
+                onClick: () => onCopyDetail(order)
+              })
+            : null
+        )
+      );
+    })
+  );
+}
+
+export function renderAdminProducts(products, actions, { totalCount = products.length } = {}) {
+  const listEl = document.getElementById('admin-products-list');
+  const countEl = document.getElementById('admin-products-count');
+  if (!listEl || !countEl) return;
+
+  const onEdit = typeof actions === 'object' ? actions?.onEdit : null;
+  const onDuplicate = typeof actions === 'object' ? actions?.onDuplicate : null;
+  const onDelete = typeof actions === 'function' ? actions : actions?.onDelete;
+
+  countEl.textContent = String(totalCount);
+
+  if (!products.length) {
+    listEl.replaceChildren(
+      el('li', {
+        className: 'py-8 text-center text-sm text-slate-500',
+        textContent: totalCount ? 'Tidak ada produk yang cocok dengan filter.' : 'Belum ada produk di katalog.'
+      })
+    );
+    return;
+  }
+
+  listEl.replaceChildren(
+    ...products.map((product) => {
+      const meta = originMeta(product.o, product.c);
+      return el(
+        'li',
+        { className: 'flex flex-wrap items-center justify-between gap-3 py-3' },
+        el(
+          'div',
+          { className: 'flex min-w-0 flex-1 items-center gap-3' },
+          createProductImage(product.img, product.n, 'h-14 w-14 shrink-0 rounded-xl bg-slate-100 object-cover border border-slate-200', true),
+          el('div', { className: 'min-w-0' },
+            el('p', { className: 'truncate text-sm font-bold text-slate-900', textContent: product.n }),
+            el('p', { className: 'tabular-nums mt-0.5 text-xs font-extrabold text-[#e11d2e]', textContent: `${formatRupiah(product.p)} • ${product.cat}` }),
+            el('p', { className: 'mt-0.5 truncate text-[11px] text-slate-500', textContent: `${meta.fullLabel} • ID: ${product.id}` })
+          )
+        ),
+        el(
+          'div',
+          { className: 'flex shrink-0 items-center gap-1.5' },
+          onDuplicate
+            ? el('button', {
+                type: 'button',
+                className: 'min-h-[38px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100',
+                textContent: 'Duplikat',
+                onClick: () => onDuplicate(product)
+              })
+            : null,
+          onEdit
+            ? el('button', {
+                type: 'button',
+                className: 'min-h-[38px] rounded-xl border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-800 hover:bg-sky-100',
+                textContent: 'Edit',
+                onClick: () => onEdit(product)
+              })
+            : null,
+          onDelete
+            ? el('button', {
+                type: 'button',
+                className: 'min-h-[38px] rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100',
+                textContent: 'Hapus',
+                onClick: () => onDelete(product)
+              })
+            : null
+        )
+      );
+    })
+  );
+}
+
+export function renderAdminSystemStats(items) {
+  const container = document.getElementById('admin-system-stats');
+  if (!container) return;
+
+  container.replaceChildren(
+    ...items.map((item) =>
+      el(
+        'div',
+        { className: 'rounded-2xl border border-slate-200 bg-slate-50 p-4' },
+        el('p', { className: 'text-[10px] font-bold uppercase tracking-wider text-slate-500', textContent: item.label }),
+        el('p', { className: `mt-1 break-all text-sm font-extrabold ${item.highlight || 'text-slate-900'}`, textContent: item.value })
+      )
+    )
+  );
 }

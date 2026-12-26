@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#0f766e">
-  <meta name="description" content="Baypall — Marketplace mobile-first kurasi produk Lokal Nusantara & Luar Negeri yang cepat dan hemat kuota.">
+  <meta name="theme-color" content="#dc2626">
+  <meta name="description" content="Bay Shop — Shop Smart, Live Better. Belanja online produk Lokal & Luar Negeri lebih mudah, lebih cepat, dan lebih hemat.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Baypall — Belanja Lokal &amp; Global</title>
+  <title>Bay Shop — Shop Smart, Live Better</title>
 
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" href="./assets/logo.png">
   <link rel="apple-touch-icon" href="./assets/logo.png">
 
-  <!-- Cek sessionStorage sebelum first paint agar splash hanya muncul 1x per sesi tanpa kedip -->
+  <!-- Cek sessionStorage sebelum first paint agar splash hanya muncul 1x per sesi -->
   <script>
     try {
       if (window.location.protocol !== 'file:' && !sessionStorage.getItem('baypall_splash_seen')) {
@@ -22,30 +22,29 @@
           document.documentElement.classList.remove('baypall-splash-pending');
         }, 3500);
       }
-    } catch (_) {
-      // Abaikan jika sessionStorage dibatasi
-    }
+    } catch (_) {}
   </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet">
 
-  <!-- Tailwind CSS CDN untuk prototyping cepat & ringan -->
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            brand: {
-              50: '#f0fdfa',
-              100: '#ccfbf1',
-              500: '#14b8a6',
-              600: '#0d9488',
-              700: '#0f766e',
-              800: '#115e59',
-              900: '#134e4a'
+            bay: {
+              50: '#fff1f2',
+              100: '#ffe4e6',
+              500: '#ef233c',
+              600: '#e11d2e',
+              700: '#be123c',
+              800: '#9f1239',
+              900: '#7f1d1d',
+              dark: '#0b0f19'
             }
           }
         }
@@ -55,19 +54,28 @@
 
   <link rel="stylesheet" href="./css/styles.css">
 </head>
-<body class="antialiased selection:bg-teal-100 selection:text-teal-900">
+<body class="antialiased selection:bg-rose-100 selection:text-rose-900">
   <a href="#main-content" class="skip-link visually-hidden">Lewati ke konten utama</a>
 
   <!-- =====================================================================
-       SPLASH SCREEN (Fade-in, scale-up, transisi keluar halus; 1x per sesi)
+       SPLASH SCREEN (Obsidian + Crimson Glow — 1x per sesi)
        ===================================================================== -->
   <div id="splash-screen" aria-hidden="true">
     <div class="splash-card">
       <div class="splash-logo-wrap">
-        <img src="./assets/logo.png" alt="" width="104" height="104" fetchpriority="high">
+        <svg viewBox="0 0 88 76" class="h-16 w-20" fill="none" aria-hidden="true">
+          <path d="M18 12h29c11 0 18 5.5 16 15-1.2 5.6-5.2 9.4-11 10.8 7 1.6 10.6 6.2 9 13.4C58.8 61.5 50.6 66 39 66H9L18 12Z" fill="#ffffff"/>
+          <path d="M29 24h14c4 0 6.5 1.8 5.8 5.2-.7 3.4-3.7 5-7.7 5H27l2-10.2Zm-4 20h15c4.5 0 7.2 2 6.4 5.8-.8 3.8-4 5.6-8.5 5.6H23l2-11.4Z" fill="#0b0f19"/>
+          <path d="M4 50C17 31 44 19 72 22c-20 4-42 14-56 32L4 50Z" fill="#e11d2e"/>
+          <path d="M62 40h19l-3 14H65l-3-14Zm0 0-2-5h-5" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="67" cy="60" r="2.6" fill="#ffffff"/>
+          <circle cx="76" cy="60" r="2.6" fill="#ffffff"/>
+        </svg>
       </div>
-      <p class="mt-5 text-3xl font-extrabold tracking-tight text-white">Baypall</p>
-      <p class="mt-1.5 text-sm font-medium text-teal-100/90">Belanja Produk Lokal &amp; Luar Negeri</p>
+      <p class="mt-5 text-4xl font-extrabold italic tracking-tight text-white">
+        Bay <span class="text-[#ef233c]">Shop</span>
+      </p>
+      <p class="mt-1.5 text-sm font-medium text-slate-300">Shop Smart, Live Better</p>
       <div class="splash-loader-track" aria-hidden="true">
         <div class="splash-loader-bar"></div>
       </div>
@@ -75,107 +83,164 @@
   </div>
 
   <!-- =====================================================================
-       TOP HEADER (Sticky Mobile-First)
+       TOP HEADER (Sticky Marketplace Header)
        ===================================================================== -->
   <header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
-    <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-2.5 px-3.5 py-2.5 sm:px-6">
+      <!-- Brand Logo -->
       <button
         type="button"
         id="brand-home-btn"
-        class="flex items-center gap-2.5 rounded-xl py-1 pr-2 text-left transition hover:opacity-90"
-        aria-label="Kembali ke beranda Baypall"
+        class="flex shrink-0 items-center gap-2 rounded-xl py-1 pr-1.5 text-left transition hover:opacity-90"
+        aria-label="Kembali ke beranda Bay Shop"
       >
-        <img
-          src="./assets/logo.png"
-          alt="Logo Baypall"
-          width="40"
-          height="40"
-          fetchpriority="high"
-          class="h-10 w-10 rounded-xl border border-slate-200 object-cover shadow-sm"
-        >
-        <div>
-          <span class="block text-lg font-extrabold leading-none tracking-tight text-slate-900">Baypall</span>
-          <span class="mt-0.5 block text-[11px] font-semibold uppercase tracking-wider text-teal-700">Lokal &amp; Global</span>
-        </div>
+        <span class="flex h-9 w-10 items-center justify-center rounded-xl bg-[#0b0f19] shadow-sm">
+          <svg viewBox="0 0 88 76" class="h-6 w-7" fill="none" aria-hidden="true">
+            <path d="M18 12h29c11 0 18 5.5 16 15-1.2 5.6-5.2 9.4-11 10.8 7 1.6 10.6 6.2 9 13.4C58.8 61.5 50.6 66 39 66H9L18 12Z" fill="#ffffff"/>
+            <path d="M29 24h14c4 0 6.5 1.8 5.8 5.2-.7 3.4-3.7 5-7.7 5H27l2-10.2Zm-4 20h15c4.5 0 7.2 2 6.4 5.8-.8 3.8-4 5.6-8.5 5.6H23l2-11.4Z" fill="#0b0f19"/>
+            <path d="M4 50C17 31 44 19 72 22c-20 4-42 14-56 32L4 50Z" fill="#e11d2e"/>
+            <path d="M62 40h19l-3 14H65l-3-14Zm0 0-2-5h-5" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="text-xl font-extrabold italic leading-none tracking-tight text-slate-900">
+          Bay <span class="text-[#e11d2e]">Shop</span>
+        </span>
       </button>
 
       <!-- Desktop Navigation -->
-      <nav aria-label="Utama" class="hidden items-center gap-1 md:flex">
-        <button
-          type="button"
-          data-nav-tab="catalog"
-          class="nav-tab-btn rounded-xl px-4 py-2 text-sm font-semibold text-teal-800 bg-teal-50 transition"
-          aria-current="page"
-        >
-          Katalog
+      <nav aria-label="Utama" class="hidden items-center gap-1 lg:flex">
+        <button type="button" data-nav-tab="catalog" class="nav-tab-btn rounded-xl px-3.5 py-2 text-sm font-bold text-[#e11d2e] bg-rose-50 transition" aria-current="page">
+          Beranda
         </button>
-        <button
-          type="button"
-          data-nav-tab="orders"
-          class="nav-tab-btn rounded-xl px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 transition"
-        >
-          Lacak Pesanan
+        <button type="button" data-nav-tab="categories" class="nav-tab-btn rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+          Kategori
         </button>
-        <button
-          type="button"
-          data-nav-tab="account"
-          class="nav-tab-btn rounded-xl px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 transition"
-        >
+        <button type="button" data-nav-tab="orders" class="nav-tab-btn rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+          Pesanan
+        </button>
+        <button type="button" data-nav-tab="account" class="nav-tab-btn rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
           Akun
         </button>
-        <button
-          type="button"
-          id="nav-admin-desktop"
-          data-nav-tab="admin"
-          hidden
-          class="nav-tab-btn rounded-xl px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 transition"
-        >
-          Panel Admin
+        <button type="button" id="nav-admin-desktop" data-nav-tab="admin" hidden class="nav-tab-btn inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-bold text-slate-700 hover:bg-rose-50 hover:text-[#e11d2e] transition">
+          <svg aria-hidden="true" class="h-4 w-4 text-[#e11d2e]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1" />
+          </svg>
+          Seller Center
         </button>
       </nav>
 
-      <div class="flex items-center gap-2">
-        <!-- Status koneksi Firebase / Mode Demo -->
+      <!-- Desktop Inline Search -->
+      <div class="hidden flex-1 max-w-md md:block">
+        <div class="relative">
+          <svg aria-hidden="true" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+          </svg>
+          <input
+            type="search"
+            id="header-search-input"
+            placeholder="Cari produk, toko atau merek..."
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+            aria-label="Cari produk di Bay Shop"
+            class="h-10 w-full rounded-full border border-slate-200 bg-slate-100/90 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-[#e11d2e] focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/15"
+          >
+        </div>
+      </div>
+
+      <!-- Right Header Actions -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Status Firebase Live / Mode Demo -->
         <span
           id="connection-badge"
-          class="hidden items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800 sm:inline-flex"
-          title="Status sumber data"
+          class="hidden items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-800 xl:inline-flex"
+          title="Status koneksi Firebase"
         >
           <span class="h-2 w-2 rounded-full bg-amber-500" aria-hidden="true"></span>
           <span id="connection-badge-text">Mode Demo</span>
         </span>
 
-        <!-- Tombol Akun / Masuk Header -->
+        <!-- Mobile Admin Shortcut (hanya muncul untuk Admin) -->
         <button
           type="button"
-          id="header-account-btn"
-          class="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 shadow-sm transition hover:bg-slate-50 sm:text-sm"
-          aria-label="Akun pengguna"
+          id="header-admin-mobile-btn"
+          data-nav-tab="admin"
+          hidden
+          class="inline-flex h-10 items-center gap-1 rounded-xl bg-[#0b0f19] px-2.5 text-[11px] font-extrabold text-white shadow-sm transition hover:bg-slate-800 lg:hidden"
+          aria-label="Buka Seller Center Admin"
         >
-          <span id="header-account-avatar" class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-teal-100 text-xs font-extrabold text-teal-800">
-            <svg aria-hidden="true" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-            </svg>
-          </span>
-          <span id="header-account-label" class="max-w-[6.5rem] truncate">Masuk</span>
+          <svg aria-hidden="true" class="h-3.5 w-3.5 text-[#ef233c]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+          </svg>
+          <span>Admin</span>
         </button>
 
-        <!-- Tombol Keranjang Header -->
+        <!-- Notifikasi -->
+        <button
+          type="button"
+          id="open-notif-btn"
+          class="relative inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-700 transition hover:bg-slate-100"
+          aria-label="Notifikasi"
+        >
+          <svg aria-hidden="true" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+          </svg>
+          <span
+            id="notif-count-badge"
+            class="absolute right-1.5 top-1.5 inline-flex min-w-[1.05rem] items-center justify-center rounded-full bg-[#e11d2e] px-1 text-[10px] font-extrabold text-white"
+          >1</span>
+        </button>
+
+        <!-- Keranjang Header -->
         <button
           type="button"
           id="open-cart-header-btn"
-          class="relative inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-teal-700 px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800 active:scale-[0.98]"
+          class="relative inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-2.5 text-slate-800 transition hover:bg-rose-50 hover:text-[#e11d2e] sm:border sm:border-slate-200 sm:bg-white sm:px-3"
           aria-label="Buka keranjang belanja"
         >
           <svg aria-hidden="true" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
           </svg>
-          <span class="hidden sm:inline">Keranjang</span>
+          <span class="hidden text-xs font-bold sm:inline">Keranjang</span>
           <span
             id="cart-count-header"
-            class="inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-amber-400 px-1.5 py-0.5 text-xs font-extrabold text-slate-900"
+            class="inline-flex min-w-[1.2rem] items-center justify-center rounded-full bg-[#e11d2e] px-1 py-0.5 text-[10px] font-extrabold text-white tabular-nums"
           >0</span>
         </button>
+
+        <!-- Akun Header -->
+        <button
+          type="button"
+          id="header-account-btn"
+          class="hidden h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-800 transition hover:bg-slate-50 sm:inline-flex"
+          aria-label="Akun pengguna"
+        >
+          <span id="header-account-avatar" class="inline-flex h-6 w-6 items-center justify-center overflow-hidden rounded-full bg-rose-100 text-[11px] font-extrabold text-[#e11d2e]">
+            <svg aria-hidden="true" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+          </span>
+          <span id="header-account-label" class="max-w-[5.5rem] truncate">Masuk</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Prominent Search Bar (Matches Mockups 2 & 4) -->
+    <div class="px-3.5 pb-2.5 md:hidden">
+      <div class="relative">
+        <svg aria-hidden="true" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+        </svg>
+        <input
+          type="search"
+          id="mobile-search-input"
+          placeholder="Cari produk, toko atau merek..."
+          autocorrect="off"
+          autocapitalize="none"
+          spellcheck="false"
+          aria-label="Cari produk favorit"
+          class="h-10 w-full rounded-full border border-slate-200 bg-slate-100 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#e11d2e] focus:bg-white focus:outline-none"
+        >
       </div>
     </div>
   </header>
@@ -183,197 +248,378 @@
   <!-- =====================================================================
        MAIN CONTENT
        ===================================================================== -->
-  <main id="main-content" tabindex="-1" class="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
-    <div
-      id="file-protocol-warning"
-      class="mb-4 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-900 sm:text-sm"
-      hidden
-    >
-      <strong>Perhatian:</strong> Anda membuka <code>index.html</code> langsung lewat <code>file://</code>. Browser memblokir ES Module (<code>js/app.js</code>) pada mode ini sehingga tombol tidak aktif. Jalankan melalui server lokal seperti <code>npx serve .</code> atau <code>python -m http.server 8080</code>.
+  <main id="main-content" tabindex="-1" class="mx-auto max-w-7xl px-3.5 py-4 sm:px-6 sm:py-5">
+    <!-- File Protocol Warning -->
+    <div id="file-protocol-warning" class="mb-4 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-900 sm:text-sm" hidden>
+      <strong>Perhatian:</strong> Anda membuka <code>index.html</code> langsung lewat <code>file://</code>. Jalankan melalui server lokal seperti <code>npx serve .</code> atau <code>python -m http.server 8080</code> agar modul Firebase aktif.
     </div>
     <script>
       if (window.location.protocol === 'file:') {
         document.getElementById('file-protocol-warning').hidden = false;
       }
     </script>
-    <!-- Banner Pengingat Setup Firebase (tampil hanya saat Mode Demo aktif) -->
-    <div
-      id="demo-notice-banner"
-      class="mb-4 flex flex-col justify-between gap-2 rounded-2xl border border-amber-200 bg-amber-50/90 p-3.5 text-xs text-amber-950 sm:flex-row sm:items-center sm:text-sm"
-      hidden
-    >
-      <div class="flex items-start gap-2.5">
-        <span class="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-200 text-amber-900 font-bold" aria-hidden="true">!</span>
-        <p>
-          <strong>Mode Demo Lokal aktif.</strong> Data sampel dimuat lokal agar langsung bisa dicoba.
-          Isi kredensial di <code class="rounded bg-amber-100 px-1.5 py-0.5 font-mono text-xs">firebase-config.js</code> untuk menghubungkan ke Firebase Realtime Database Anda.
-        </p>
-      </div>
+
+    <!-- Demo Mode Banner -->
+    <div id="demo-notice-banner" class="mb-4 flex items-center gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-950 sm:text-sm" hidden>
+      <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-200 font-bold text-amber-900" aria-hidden="true">!</span>
+      <p><strong>Mode Demo Lokal aktif.</strong> Isi kredensial di <code class="rounded bg-amber-100 px-1.5 py-0.5 font-mono text-xs">firebase-config.js</code> untuk menghubungkan ke Firebase Realtime Database Anda.</p>
     </div>
 
     <!-- ===================================================================
-         VIEW 1: KATALOG DUAL-ORIGIN
+         VIEW 1: BERANDA (HOME / KATALOG UTAMA)
          =================================================================== -->
-    <section id="view-catalog" aria-labelledby="catalog-heading">
-      <!-- Hero Compact -->
-      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-teal-900 to-teal-700 p-5 text-white shadow-lg sm:p-7">
-        <div class="relative z-10 max-w-2xl">
-          <span class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-teal-100 backdrop-blur-sm">
-            Hemat Kuota • Cache 15 Menit • PWA Ready
-          </span>
-          <h1 id="catalog-heading" class="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">
-            Kurasi Produk Lokal &amp; Impor dalam Satu Keranjang
-          </h1>
-          <p class="mt-2 text-sm leading-relaxed text-teal-50/90 sm:text-base">
-            Temukan karya terbaik UMKM Indonesia maupun barang pilihan langsung dari luar negeri dengan estimasi pengiriman transparan.
-          </p>
+    <section id="view-catalog" aria-labelledby="catalog-heading" class="space-y-5 sm:space-y-6">
+      <!-- HERO PROMO CAROUSEL (Matches Images 1, 2, 4) -->
+      <div class="hero-carousel" role="region" aria-roledescription="carousel" aria-label="Promo Unggulan Bay Shop">
+        <!-- Slide 1: BIG SALE 70% -->
+        <div class="hero-slide is-active" data-hero-slide="0">
+          <img src="./assets/hero-sale.jpg" alt="" class="hero-slide-bg" width="1280" height="720" fetchpriority="high">
+          <div class="hero-slide-scrim" aria-hidden="true"></div>
+          <div class="relative z-10 max-w-lg px-5 py-6 sm:px-14 sm:py-10">
+            <span class="inline-block rounded-full bg-[#e11d2e] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white sm:text-xs">
+              Hanya Hari Ini
+            </span>
+            <h1 id="catalog-heading" class="mt-2.5 text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">
+              BIG SALE<br>
+              <span class="text-sm font-bold uppercase tracking-wide text-slate-200 sm:text-lg">Diskon Hingga</span>
+              <span class="ml-1 text-3xl text-amber-400 sm:text-5xl">70%</span>
+            </h1>
+            <p class="mt-1.5 hidden text-sm text-slate-300 sm:block">
+              Gadget, elektronik, fashion &amp; kebutuhan harian pilihan terbaik langsung ke pintu rumah Anda.
+            </p>
+            <button
+              type="button"
+              data-scroll-target="catalog-products-section"
+              class="btn-bay-red mt-4 inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-5 py-2 text-xs font-extrabold sm:min-h-[44px] sm:px-6 sm:text-sm"
+            >
+              Belanja Sekarang
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
         </div>
-        <div class="pointer-events-none absolute -bottom-10 -right-10 h-44 w-44 rounded-full bg-amber-400/20 blur-2xl" aria-hidden="true"></div>
+
+        <!-- Slide 2: Lifestyle & Fashion -->
+        <div class="hero-slide" data-hero-slide="1">
+          <img src="./assets/hero-lifestyle.jpg" alt="" class="hero-slide-bg" width="1280" height="720" loading="lazy">
+          <div class="hero-slide-scrim" aria-hidden="true"></div>
+          <div class="relative z-10 max-w-lg px-5 py-6 sm:px-14 sm:py-10">
+            <span class="inline-block rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-950 sm:text-xs">
+              Koleksi Pilihan
+            </span>
+            <p class="mt-2.5 text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">
+              Fashion &amp; Sepatu<br>
+              <span class="text-[#ff4d5a]">Harga Spesial!</span>
+            </p>
+            <p class="mt-1.5 hidden text-sm text-slate-300 sm:block">
+              Tampil lebih percaya diri dengan kurasi produk lokal berkualitas &amp; brand internasional.
+            </p>
+            <button
+              type="button"
+              data-jump-origin="lokal"
+              class="btn-bay-red mt-4 inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-5 py-2 text-xs font-extrabold sm:min-h-[44px] sm:px-6 sm:text-sm"
+            >
+              Lihat Produk Lokal
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Slide 3: Global & Local Marketplace -->
+        <div class="hero-slide" data-hero-slide="2">
+          <img src="./assets/hero-global.jpg" alt="" class="hero-slide-bg" width="1280" height="720" loading="lazy">
+          <div class="hero-slide-scrim" aria-hidden="true"></div>
+          <div class="relative z-10 max-w-lg px-5 py-6 sm:px-14 sm:py-10">
+            <span class="inline-block rounded-full bg-emerald-500 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white sm:text-xs">
+              Lokal &amp; Global
+            </span>
+            <p class="mt-2.5 text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">
+              Belanja Hemat<br>
+              <span class="text-slate-100">Dalam 1 Keranjang</span>
+            </p>
+            <p class="mt-1.5 hidden text-sm text-slate-300 sm:block">
+              Estimasi pengiriman transparan dari UMKM Indonesia hingga impor Jepang, Korea, dan Singapura.
+            </p>
+            <button
+              type="button"
+              data-jump-origin="global"
+              class="btn-bay-red mt-4 inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-5 py-2 text-xs font-extrabold sm:min-h-[44px] sm:px-6 sm:text-sm"
+            >
+              Jelajah Luar Negeri
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Carousel Arrows (desktop) -->
+        <button type="button" id="hero-prev-btn" aria-label="Slide sebelumnya" class="hidden h-9 w-9 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm transition hover:bg-black/70 sm:flex sm:absolute sm:left-3 sm:top-1/2 sm:-translate-y-1/2 sm:z-20">
+          ‹
+        </button>
+        <button type="button" id="hero-next-btn" aria-label="Slide berikutnya" class="hidden h-9 w-9 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm transition hover:bg-black/70 sm:flex sm:absolute sm:right-3 sm:top-1/2 sm:-translate-y-1/2 sm:z-20">
+          ›
+        </button>
+
+        <!-- Carousel Dots -->
+        <div class="absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5" role="group" aria-label="Pilih slide promo">
+          <button type="button" class="hero-dot is-active" data-hero-dot="0" aria-label="Slide 1"></button>
+          <button type="button" class="hero-dot" data-hero-dot="1" aria-label="Slide 2"></button>
+          <button type="button" class="hero-dot" data-hero-dot="2" aria-label="Slide 3"></button>
+        </div>
       </div>
 
-      <!-- Search & Filter Landmark -->
-      <search class="mt-5 block rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-sm sm:p-4">
-        <form id="filter-form" class="space-y-3.5">
-          <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
-            <div class="flex-1">
-              <label for="search-input" class="mb-1 block text-xs font-bold uppercase tracking-wide text-slate-600">
-                Cari Produk atau Kategori
-              </label>
-              <div class="relative">
-                <svg aria-hidden="true" class="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+      <!-- 8 QUICK CATEGORY SHORTCUTS (Matches Images 2 & 4) -->
+      <div class="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-sm sm:p-5">
+        <div id="home-quick-categories" class="grid grid-cols-4 gap-2.5 sm:gap-4 lg:grid-cols-8"></div>
+      </div>
+
+      <!-- FLASH SALE SECTION (Live Countdown + Real Firebase Products) -->
+      <section aria-labelledby="flash-sale-heading" class="rounded-2xl border border-rose-100 bg-white p-4 shadow-sm sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h2 id="flash-sale-heading" class="inline-flex items-center gap-1.5 text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">
+              <span class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-[#e11d2e] text-white" aria-hidden="true">
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M13 2L4.5 13H11l-1 9 8.5-11H12l1-9Z"/>
                 </svg>
-                <input
-                  type="search"
-                  id="search-input"
-                  name="q"
-                  placeholder="Cari kopi gayo, keyboard, skincare Korea..."
-                  autocorrect="off"
-                  autocapitalize="none"
-                  spellcheck="false"
-                  class="baypall-input w-full rounded-xl border border-slate-300 bg-slate-50/70 py-2.5 pl-11 pr-4 text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:bg-white"
-                >
+              </span>
+              Flash Sale
+            </h2>
+            <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+              <span class="hidden sm:inline">Berakhir dalam:</span>
+              <span class="flash-digit" id="flash-hh">02</span>
+              <span class="font-extrabold text-[#e11d2e]">:</span>
+              <span class="flash-digit" id="flash-mm">18</span>
+              <span class="font-extrabold text-[#e11d2e]">:</span>
+              <span class="flash-digit" id="flash-ss">45</span>
+            </div>
+          </div>
+          <button type="button" data-scroll-target="catalog-products-section" class="text-xs font-bold text-[#e11d2e] hover:underline sm:text-sm">
+            Lihat Semua ›
+          </button>
+        </div>
+
+        <ul id="flash-sale-grid" class="no-scrollbar mt-4 flex gap-3 overflow-x-auto pb-1 sm:grid sm:grid-cols-2 sm:overflow-visible md:grid-cols-4"></ul>
+      </section>
+
+      <!-- TRUST / VALUE STRIP (Matches Images 1, 2, 4) -->
+      <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
+        <div class="flex items-center gap-2.5 rounded-2xl border border-slate-200/80 bg-[#0b0f19] p-3 text-white shadow-sm">
+          <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#e11d2e]/20 text-[#ff4d5a]" aria-hidden="true">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+          </span>
+          <div class="min-w-0">
+            <p class="truncate text-xs font-extrabold">Proses Cepat</p>
+            <p class="truncate text-[10px] text-slate-400">Sync real-time</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5 rounded-2xl border border-slate-200/80 bg-[#0b0f19] p-3 text-white shadow-sm">
+          <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-400" aria-hidden="true">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+            </svg>
+          </span>
+          <div class="min-w-0">
+            <p class="truncate text-xs font-extrabold">Aman &amp; Terpercaya</p>
+            <p class="truncate text-[10px] text-slate-400">Garansi transaksi</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5 rounded-2xl border border-slate-200/80 bg-[#0b0f19] p-3 text-white shadow-sm">
+          <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-400/20 text-amber-400" aria-hidden="true">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"/>
+            </svg>
+          </span>
+          <div class="min-w-0">
+            <p class="truncate text-xs font-extrabold">Lokal &amp; Impor</p>
+            <p class="truncate text-[10px] text-slate-400">Seluruh Indonesia</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5 rounded-2xl border border-slate-200/80 bg-[#0b0f19] p-3 text-white shadow-sm">
+          <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-400/20 text-sky-400" aria-hidden="true">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </span>
+          <div class="min-w-0">
+            <p class="truncate text-xs font-extrabold">Layanan 24/7</p>
+            <p class="truncate text-[10px] text-slate-400">Bantuan responsif</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECONDARY PROMO BANNER (Matches Image 1) -->
+      <div class="secondary-promo-card flex flex-col items-start justify-between gap-4 rounded-2xl p-5 shadow-md sm:flex-row sm:items-center sm:px-7">
+        <div class="flex items-center gap-4">
+          <div class="flex shrink-0 flex-col items-center justify-center rounded-2xl bg-[#e11d2e] px-3.5 py-2 text-center shadow-lg">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-100">Diskon Up To</span>
+            <span class="text-2xl font-extrabold leading-none text-white sm:text-3xl">70%</span>
+          </div>
+          <div>
+            <p class="text-base font-extrabold text-white sm:text-xl">Belanja Hemat Setiap Hari</p>
+            <p class="text-xs text-slate-300 sm:text-sm">Kurasi produk pilihan Lokal Nusantara &amp; Luar Negeri dengan harga terbaik.</p>
+          </div>
+        </div>
+        <button type="button" data-nav-tab="categories" class="shrink-0 rounded-full bg-white px-5 py-2.5 text-xs font-extrabold text-slate-900 shadow-sm transition hover:bg-rose-50 hover:text-[#e11d2e] sm:text-sm">
+          Jelajah Kategori ›
+        </button>
+      </div>
+
+      <!-- MAIN CATALOG & FILTERS -->
+      <section id="catalog-products-section" aria-labelledby="popular-heading" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 id="popular-heading" class="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">
+              Produk Terlaris &amp; Terbaru
+            </h2>
+            <p id="catalog-count-text" class="text-xs font-medium text-slate-500">Menampilkan produk...</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs text-slate-500">
+            <span id="cache-status-text" class="hidden sm:inline">Memuat cache...</span>
+            <button
+              type="button"
+              id="refresh-catalog-btn"
+              class="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 shadow-sm transition hover:bg-slate-50"
+              title="Ambil ulang daftar produk terbaru dari Firebase"
+            >
+              <svg aria-hidden="true" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              Segarkan
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <search class="block rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-sm sm:p-4">
+          <form id="filter-form" class="space-y-3">
+            <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+              <!-- Origin Pills -->
+              <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter asal produk">
+                <button type="button" data-origin="all" aria-pressed="true" class="origin-pill min-h-[38px] rounded-full bg-[#e11d2e] px-4 py-1.5 text-xs font-bold text-white shadow-sm transition">
+                  Semua
+                </button>
+                <button type="button" data-origin="lokal" aria-pressed="false" class="origin-pill inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-4 py-1.5 text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 transition">
+                  <span class="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                  Produk Lokal
+                </button>
+                <button type="button" data-origin="global" aria-pressed="false" class="origin-pill inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-4 py-1.5 text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-800 transition">
+                  <span class="h-2 w-2 rounded-full bg-indigo-500" aria-hidden="true"></span>
+                  Luar Negeri
+                </button>
+              </div>
+
+              <!-- Sort + Reset -->
+              <div class="flex items-center gap-2">
+                <button type="button" id="reset-filter-btn" class="text-xs font-bold text-[#e11d2e] hover:underline" hidden>
+                  Reset filter
+                </button>
+                <label for="sort-select" class="sr-only">Urutkan produk</label>
+                <select id="sort-select" name="sort" class="h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-700 focus:border-[#e11d2e] focus:bg-white focus:outline-none">
+                  <option value="default">Urutkan: Rekomendasi</option>
+                  <option value="price-asc">Harga Terendah</option>
+                  <option value="price-desc">Harga Tertinggi</option>
+                  <option value="name-asc">Nama A–Z</option>
+                </select>
               </div>
             </div>
 
-            <div class="sm:w-52">
-              <label for="sort-select" class="mb-1 block text-xs font-bold uppercase tracking-wide text-slate-600">
-                Urutkan
-              </label>
-              <select
-                id="sort-select"
-                name="sort"
-                class="baypall-input w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3 py-2.5 text-sm font-medium text-slate-800 focus:border-teal-600 focus:bg-white"
-              >
-                <option value="default">Rekomendasi</option>
-                <option value="price-asc">Harga Terendah</option>
-                <option value="price-desc">Harga Tertinggi</option>
-                <option value="name-asc">Nama A–Z</option>
-              </select>
-            </div>
+            <!-- Category Pills -->
+            <div id="category-pills" class="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5" role="group" aria-label="Filter kategori produk"></div>
+          </form>
+        </search>
+
+        <!-- Product Grid -->
+        <ul id="product-grid" class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4" aria-live="polite"></ul>
+
+        <!-- Empty State -->
+        <div id="catalog-empty" class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center" hidden>
+          <p class="text-base font-extrabold text-slate-900">Produk tidak ditemukan</p>
+          <p class="mt-1 text-sm text-slate-500">Coba kata kunci lain atau ubah filter asal &amp; kategori.</p>
+          <button type="button" id="empty-reset-btn" class="btn-bay-red mt-4 rounded-full px-5 py-2.5 text-sm font-bold">
+            Tampilkan Semua Produk
+          </button>
+        </div>
+
+        <!-- Pagination -->
+        <div class="flex flex-col items-center gap-2 pt-2">
+          <button type="button" id="load-more-btn" class="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-slate-300 bg-white px-6 py-2.5 text-sm font-bold text-slate-800 shadow-sm transition hover:border-[#e11d2e] hover:text-[#e11d2e]" hidden>
+            Muat Lebih Banyak (12)
+          </button>
+          <p id="pagination-hint" class="text-xs text-slate-500"></p>
+        </div>
+      </section>
+    </section>
+
+    <!-- ===================================================================
+         VIEW 2: KATEGORI PRODUK (Matches Images 1, 2, 4)
+         =================================================================== -->
+    <section id="view-categories" aria-labelledby="categories-heading" class="space-y-5" hidden>
+      <div class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-6">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 id="categories-heading" class="text-xl font-extrabold text-slate-900 sm:text-2xl">Kategori Produk</h1>
+            <p class="text-xs text-slate-500 sm:text-sm">Jelajahi semua kategori produk Lokal &amp; Luar Negeri yang tersedia di Firebase.</p>
           </div>
-
-          <!-- Origin Tabs: Semua | Produk Lokal | Produk Luar Negeri -->
-          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter asal produk">
-              <button
-                type="button"
-                data-origin="all"
-                aria-pressed="true"
-                class="origin-pill min-h-[42px] rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white shadow-sm transition sm:text-sm"
-              >
-                Semua
-              </button>
-              <button
-                type="button"
-                data-origin="lokal"
-                aria-pressed="false"
-                class="origin-pill inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 transition sm:text-sm"
-              >
-                <span class="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
-                Produk Lokal
-              </button>
-              <button
-                type="button"
-                data-origin="global"
-                aria-pressed="false"
-                class="origin-pill inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-800 transition sm:text-sm"
-              >
-                <span class="h-2 w-2 rounded-full bg-indigo-500" aria-hidden="true"></span>
-                Produk Luar Negeri
-              </button>
-            </div>
-
-            <!-- Info Cache & Refresh Manual -->
-            <div class="flex items-center gap-2 text-xs text-slate-500">
-              <span id="cache-status-text">Memuat cache...</span>
-              <button
-                type="button"
-                id="refresh-catalog-btn"
-                class="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-semibold text-slate-700 hover:bg-slate-100 transition"
-                title="Ambil ulang daftar produk terbaru dari server"
-              >
-                <svg aria-hidden="true" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
-                Segarkan
-              </button>
-            </div>
+          <div class="relative sm:w-72">
+            <svg aria-hidden="true" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+            </svg>
+            <input
+              type="search"
+              id="cat-view-search"
+              placeholder="Cari di kategori..."
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              class="h-10 w-full rounded-full border border-slate-200 bg-slate-100 pl-10 pr-4 text-sm focus:border-[#e11d2e] focus:bg-white focus:outline-none"
+            >
           </div>
+        </div>
 
-          <!-- Category Pills (di-render dinamis dari data cache) -->
-          <div id="category-pills" class="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1 pt-0.5" role="group" aria-label="Filter kategori produk"></div>
-        </form>
-      </search>
+        <!-- Horizontal Active Tabs -->
+        <div id="categories-tab-strip" class="no-scrollbar mt-4 flex items-center gap-2 overflow-x-auto border-b border-slate-100 pb-3"></div>
 
-      <!-- Status jumlah hasil -->
-      <div class="mt-4 flex items-center justify-between text-xs font-medium text-slate-600 sm:text-sm">
-        <p id="catalog-count-text">Menampilkan produk...</p>
-        <button type="button" id="reset-filter-btn" class="font-semibold text-teal-700 hover:underline" hidden>
-          Reset filter
-        </button>
+        <!-- Visual Category Card Grid -->
+        <div id="categories-grid" class="mt-4 grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-3.5 lg:grid-cols-6"></div>
       </div>
 
-      <!-- Product Grid -->
-      <ul
-        id="product-grid"
-        class="mt-3 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4"
-        aria-live="polite"
-      ></ul>
-
-      <!-- Empty State -->
-      <div id="catalog-empty" class="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center" hidden>
-        <p class="text-base font-bold text-slate-800">Produk tidak ditemukan</p>
-        <p class="mt-1 text-sm text-slate-500">Coba kata kunci lain atau ubah filter asal &amp; kategori produk.</p>
-        <button type="button" id="empty-reset-btn" class="mt-4 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800">
-          Tampilkan Semua Produk
-        </button>
+      <!-- Original & Bergaransi Banner (Matches Image 4) -->
+      <div class="original-trust-banner flex flex-col items-start justify-between gap-3 rounded-2xl p-5 shadow-md sm:flex-row sm:items-center sm:px-7">
+        <div class="flex items-center gap-3.5">
+          <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-400" aria-hidden="true">
+            <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+            </svg>
+          </span>
+          <div>
+            <p class="text-base font-extrabold text-white sm:text-lg">Belanja Produk Original &amp; Bergaransi</p>
+            <p class="text-xs text-slate-300">Terverifikasi langsung dari katalog Bay Shop — pengiriman aman &amp; terlacak real-time.</p>
+          </div>
+        </div>
+        <span class="rounded-full bg-emerald-500 px-3.5 py-1 text-xs font-extrabold tracking-wide text-white">100% ORIGINAL</span>
       </div>
 
-      <!-- Pagination Button (limitToFirst(12)) -->
-      <div class="mt-6 flex flex-col items-center gap-2">
-        <button
-          type="button"
-          id="load-more-btn"
-          class="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-2.5 text-sm font-bold text-slate-800 shadow-sm transition hover:bg-slate-50"
-          hidden
-        >
-          Muat Lebih Banyak (12)
-        </button>
-        <p id="pagination-hint" class="text-xs text-slate-500"></p>
+      <!-- Filtered Category Products -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 id="cat-filtered-title" class="text-lg font-extrabold text-slate-900">Semua Produk</h2>
+          <span id="cat-filtered-count" class="text-xs font-bold text-slate-500">0 produk</span>
+        </div>
+        <ul id="categories-product-grid" class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4"></ul>
       </div>
     </section>
 
     <!-- ===================================================================
-         VIEW 2: LACAK PESANAN (onValue HANYA pada order yang dipilih)
+         VIEW 3: LACAK PESANAN (Matches Image 2)
          =================================================================== -->
-    <section id="view-orders" aria-labelledby="orders-heading" hidden>
-      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-        <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+    <section id="view-orders" aria-labelledby="orders-heading" class="mx-auto max-w-3xl space-y-4" hidden>
+      <div class="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm sm:p-6">
+        <div class="flex flex-col justify-between gap-2.5 sm:flex-row sm:items-center">
           <div>
-            <h1 id="orders-heading" class="text-xl font-extrabold text-slate-900 sm:text-2xl">Lacak Status Pesanan</h1>
-            <p class="mt-1 text-sm text-slate-600">
-              Pembaruan status menggunakan listener real-time (<code class="rounded bg-slate-100 px-1 py-0.5 text-xs">onValue</code>) khusus pada ID pesanan Anda dan otomatis berhenti saat tab ditutup.
+            <h1 id="orders-heading" class="text-xl font-extrabold text-slate-900 sm:text-2xl">Lacak Pesanan</h1>
+            <p class="mt-0.5 text-xs text-slate-500 sm:text-sm">
+              Status diperbarui real-time (<code class="rounded bg-slate-100 px-1 text-[11px]">onValue</code>) khusus untuk ID pesanan Anda.
             </p>
           </div>
           <span id="order-listener-badge" class="inline-flex items-center gap-1.5 self-start rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
@@ -382,606 +628,632 @@
           </span>
         </div>
 
-        <form id="track-order-form" class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
+        <form id="track-order-form" class="mt-4 flex flex-col gap-2.5 sm:flex-row">
           <div class="flex-1">
-            <label for="track-order-id" class="mb-1 block text-xs font-bold uppercase tracking-wide text-slate-600">
-              Nomor / ID Pesanan
-            </label>
+            <label for="track-order-id" class="sr-only">Nomor / ID Pesanan</label>
             <input
               type="text"
               id="track-order-id"
               name="orderId"
               required
-              placeholder="Contoh: ORD-1733600000"
+              placeholder="Masukkan No. Pesanan (cth: ORD-1733600000-1234)"
               autocorrect="off"
               autocapitalize="none"
               spellcheck="false"
               class="baypall-input w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 font-mono text-sm text-slate-900"
             >
           </div>
-          <button
-            type="submit"
-            class="min-h-[46px] rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-teal-800 transition"
-          >
-            Pantau Pesanan
+          <button type="submit" class="btn-bay-red min-h-[46px] rounded-xl px-5 py-2.5 text-sm font-extrabold">
+            Lacak Sekarang
           </button>
         </form>
 
         <!-- Riwayat Order ID di localStorage -->
         <div id="recent-orders-wrap" class="mt-4" hidden>
-          <p class="text-xs font-bold uppercase tracking-wide text-slate-500">Pesanan Terakhir Anda:</p>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Pesanan Terakhir Anda</p>
           <div id="recent-orders-pills" class="mt-2 flex flex-wrap gap-2"></div>
         </div>
 
-        <!-- Hasil Detail Pesanan Real-time -->
-        <div id="tracked-order-card" class="mt-6 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5" hidden></div>
+        <!-- Hasil Pelacakan + Timeline Stepper -->
+        <div id="tracked-order-card" class="mt-6" hidden></div>
       </div>
     </section>
 
     <!-- ===================================================================
-         VIEW 3: PANEL ADMIN SEDERHANA (Tambah Produk & Monitor Orders Real-time)
-         =================================================================== -->
-    <section id="view-admin" aria-labelledby="admin-heading" hidden>
-      <div class="mb-4 flex flex-col justify-between gap-2 rounded-2xl border border-teal-200 bg-teal-50/70 p-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 id="admin-heading" class="text-xl font-extrabold text-slate-900 sm:text-2xl">Panel Admin Baypall</h1>
-          <p class="mt-0.5 text-xs text-slate-700 sm:text-sm">
-            Tambah produk via URL gambar eksternal (tanpa Firebase Storage) &amp; pantau pesanan masuk real-time.
-          </p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <span id="admin-listener-badge" class="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm">
-            <span class="h-2 w-2 rounded-full bg-slate-400" aria-hidden="true"></span>
-            Listener nonaktif
-          </span>
-        </div>
-      </div>
-
-      <!-- Sub-Navigasi Halaman Admin Terpisah -->
-      <div class="mb-5 flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm" role="group" aria-label="Halaman Panel Admin">
-        <button
-          type="button"
-          data-admin-page="add"
-          aria-pressed="true"
-          class="admin-subnav-btn min-h-[42px] flex-1 rounded-xl bg-teal-700 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition sm:flex-none sm:text-sm"
-        >
-          + Tambah Produk
-        </button>
-        <button
-          type="button"
-          data-admin-page="products"
-          aria-pressed="false"
-          class="admin-subnav-btn inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 transition sm:flex-none sm:text-sm"
-        >
-          <span>Kelola &amp; Hapus Produk</span>
-          <span id="admin-products-count" class="rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-extrabold text-slate-800">0</span>
-        </button>
-        <button
-          type="button"
-          data-admin-page="orders"
-          aria-pressed="false"
-          class="admin-subnav-btn inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 transition sm:flex-none sm:text-sm"
-        >
-          <span>Pantau Pemesanan</span>
-          <span id="admin-orders-count" class="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-extrabold text-amber-900">0</span>
-        </button>
-      </div>
-
-      <!-- SUB-HALAMAN ADMIN 1: TAMBAH PRODUK -->
-      <div id="admin-page-add" class="mx-auto max-w-2xl rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-lg font-extrabold text-slate-900">Tambah Produk Baru</h2>
-            <p class="mt-0.5 text-xs text-slate-500">
-              Menulis ke <code class="rounded bg-slate-100 px-1">products_list</code> dan <code class="rounded bg-slate-100 px-1">products_detail</code> dalam 1 operasi atomik.
-            </p>
-          </div>
-          <button
-            type="button"
-            id="seed-sample-btn"
-            class="min-h-[38px] rounded-xl border border-teal-300 bg-teal-50 px-3 py-1.5 text-xs font-bold text-teal-800 hover:bg-teal-100 transition"
-          >
-            Isi 14 Produk Contoh
-          </button>
-        </div>
-
-        <form id="admin-product-form" class="mt-4 space-y-3.5" novalidate>
-            <div>
-              <label for="adm-name" class="mb-1 block text-xs font-bold text-slate-700">
-                Nama Produk <span aria-hidden="true" class="text-red-600">*</span>
-              </label>
-              <input
-                type="text"
-                id="adm-name"
-                name="n"
-                required
-                minlength="2"
-                maxlength="120"
-                data-error="adm-name-err"
-                placeholder="Mis. Kopi Arabika Gayo 250g"
-                class="baypall-input w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-              >
-              <div id="adm-name-err" class="error-msg">
-                <span role="img" aria-label="Error">!</span> Nama produk minimal 2 karakter.
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label for="adm-price" class="mb-1 block text-xs font-bold text-slate-700">
-                  Harga (IDR) <span aria-hidden="true" class="text-red-600">*</span>
-                </label>
-                <input
-                  type="number"
-                  id="adm-price"
-                  name="p"
-                  required
-                  min="100"
-                  max="1000000000"
-                  step="1"
-                  inputmode="numeric"
-                  data-error="adm-price-err"
-                  placeholder="89000"
-                  class="baypall-input w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                >
-                <div id="adm-price-err" class="error-msg">
-                  <span role="img" aria-label="Error">!</span> Masukkan harga valid (100–1.000.000.000).
-                </div>
-              </div>
-
-              <div>
-                <label for="adm-stock" class="mb-1 block text-xs font-bold text-slate-700">
-                  Stok <span aria-hidden="true" class="text-red-600">*</span>
-                </label>
-                <input
-                  type="number"
-                  id="adm-stock"
-                  name="stock"
-                  required
-                  min="0"
-                  max="999999"
-                  inputmode="numeric"
-                  value="25"
-                  data-error="adm-stock-err"
-                  class="baypall-input w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                >
-                <div id="adm-stock-err" class="error-msg">
-                  <span role="img" aria-label="Error">!</span> Stok minimal 0 (maks. 999.999).
-                </div>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label for="adm-origin" class="mb-1 block text-xs font-bold text-slate-700">
-                  Asal Produk <span aria-hidden="true" class="text-red-600">*</span>
-                </label>
-                <select
-                  id="adm-origin"
-                  name="o"
-                  required
-                  class="baypall-input w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
-                >
-                  <option value="lokal">Produk Lokal</option>
-                  <option value="global">Luar Negeri</option>
-                </select>
-              </div>
-
-              <div>
-                <label for="adm-country" class="mb-1 block text-xs font-bold text-slate-700">
-                  Negara Asal <span aria-hidden="true" class="text-red-600">*</span>
-                </label>
-                <input
-                  type="text"
-                  id="adm-country"
-                  name="c"
-                  required
-                  minlength="2"
-                  maxlength="48"
-                  value="Indonesia"
-                  data-error="adm-country-err"
-                  placeholder="Indonesia / Jepang / Korea"
-                  class="baypall-input w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                >
-                <div id="adm-country-err" class="error-msg">
-                  <span role="img" aria-label="Error">!</span> Negara asal wajib diisi.
-                </div>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label for="adm-category" class="mb-1 block text-xs font-bold text-slate-700">
-                  Kategori <span aria-hidden="true" class="text-red-600">*</span>
-                </label>
-                <input
-                  type="text"
-                  id="adm-category"
-                  name="cat"
-                  list="category-suggestions"
-                  required
-                  minlength="2"
-                  maxlength="40"
-                  data-error="adm-cat-err"
-                  placeholder="Elektronik"
-                  class="baypall-input w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                >
-                <datalist id="category-suggestions">
-                  <option value="Elektronik">
-                  <option value="Fashion">
-                  <option value="Kuliner">
-                  <option value="Kecantikan">
-                  <option value="Rumah Tangga">
-                  <option value="Hobi &amp; Gaming">
-                </datalist>
-                <div id="adm-cat-err" class="error-msg">
-                  <span role="img" aria-label="Error">!</span> Kategori wajib diisi.
-                </div>
-              </div>
-
-              <div>
-                <label for="adm-etd" class="mb-1 block text-xs font-bold text-slate-700">
-                  Estimasi Kirim
-                </label>
-                <input
-                  type="text"
-                  id="adm-etd"
-                  name="etd"
-                  maxlength="32"
-                  value="2–3 hari"
-                  placeholder="2–3 hari / 7–12 hari"
-                  class="baypall-input w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                >
-              </div>
-            </div>
-
-            <div>
-              <label for="adm-img" class="mb-1 block text-xs font-bold text-slate-700">
-                URL Gambar Eksternal (WebP/CDN) <span aria-hidden="true" class="text-red-600">*</span>
-              </label>
-              <span id="adm-img-hint" class="mb-1 block text-[11px] text-slate-500">
-                Gunakan link langsung https:// (Cloudinary, ImgBB, Unsplash) agar storage Firebase tetap 0 MB.
-              </span>
-              <input
-                type="url"
-                id="adm-img"
-                name="img"
-                required
-                maxlength="1500"
-                aria-describedby="adm-img-hint"
-                data-error="adm-img-err"
-                autocorrect="off"
-                autocapitalize="none"
-                spellcheck="false"
-                placeholder="https://images.unsplash.com/..."
-                class="baypall-input w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-              >
-              <div id="adm-img-err" class="error-msg">
-                <span role="img" aria-label="Error">!</span> Masukkan URL gambar https:// yang valid.
-              </div>
-            </div>
-
-            <div>
-              <label for="adm-spec" class="mb-1 block text-xs font-bold text-slate-700">
-                Spesifikasi Ringkas
-              </label>
-              <input
-                type="text"
-                id="adm-spec"
-                name="spec"
-                maxlength="500"
-                placeholder="Mis. Berat: 250g • Garansi 1 Tahun"
-                class="baypall-input w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-              >
-            </div>
-
-            <div>
-              <label for="adm-desc" class="mb-1 block text-xs font-bold text-slate-700">
-                Deskripsi Produk <span aria-hidden="true" class="text-red-600">*</span>
-              </label>
-              <textarea
-                id="adm-desc"
-                name="desc"
-                rows="3"
-                required
-                maxlength="2000"
-                data-error="adm-desc-err"
-                placeholder="Tulis detail produk untuk ditampilkan saat kartu produk diklik..."
-                class="baypall-input w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-              ></textarea>
-              <div id="adm-desc-err" class="error-msg">
-                <span role="img" aria-label="Error">!</span> Deskripsi produk wajib diisi.
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              id="adm-submit-btn"
-              class="min-h-[48px] w-full rounded-xl bg-teal-700 px-4 py-3 text-sm font-bold text-white shadow-sm hover:bg-teal-800 transition"
-            >
-              Simpan Produk
-            </button>
-          </form>
-      </div>
-
-      <!-- SUB-HALAMAN ADMIN 2: KELOLA & HAPUS PRODUK -->
-      <div id="admin-page-products" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" hidden>
-        <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-          <div>
-            <h2 class="text-lg font-extrabold text-slate-900">Kelola &amp; Hapus Produk</h2>
-            <p class="mt-0.5 text-xs text-slate-500">
-              Menghapus produk akan membersihkan node <code class="rounded bg-slate-100 px-1">products_list</code> &amp; <code class="rounded bg-slate-100 px-1">products_detail</code> sekaligus.
-            </p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              id="admin-refresh-products-btn"
-              class="min-h-[38px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 transition"
-            >
-              Segarkan Daftar
-            </button>
-            <button
-              type="button"
-              id="admin-load-more-products-btn"
-              class="min-h-[38px] rounded-xl border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-bold text-teal-800 hover:bg-teal-100 transition"
-              hidden
-            >
-              Muat 12 Lagi
-            </button>
-          </div>
-        </div>
-
-        <div class="mt-4 flex flex-col gap-3 sm:flex-row">
-          <div class="flex-1">
-            <label for="admin-product-search" class="sr-only">Cari produk untuk dikelola atau dihapus</label>
-            <input
-              type="search"
-              id="admin-product-search"
-              placeholder="Cari nama produk, kategori, atau ID (p-...)..."
-              autocorrect="off"
-              autocapitalize="none"
-              spellcheck="false"
-              class="baypall-input w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm"
-            >
-          </div>
-          <select
-            id="admin-product-origin-filter"
-            aria-label="Filter asal produk di admin"
-            class="baypall-input rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 sm:w-44"
-          >
-            <option value="all">Semua Asal</option>
-            <option value="lokal">Produk Lokal</option>
-            <option value="global">Luar Negeri</option>
-          </select>
-        </div>
-
-        <ul id="admin-products-list" class="mt-4 divide-y divide-slate-100"></ul>
-      </div>
-
-      <!-- SUB-HALAMAN ADMIN 3: PANTAU PEMESANAN PELANGGAN (REAL-TIME) -->
-      <div id="admin-page-orders" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" hidden>
-        <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-          <div>
-            <h2 class="text-lg font-extrabold text-slate-900">Pantau Pemesanan Pelanggan (Real-Time)</h2>
-            <p class="mt-0.5 text-xs text-slate-500">
-              Listener <code class="rounded bg-slate-100 px-1">onValue</code> aktif khusus saat halaman ini dibuka (maks. 30 pesanan terbaru).
-            </p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <select
-              id="admin-order-status-filter"
-              aria-label="Filter status pesanan pelanggan"
-              class="baypall-input rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700"
-            >
-              <option value="all">Semua Status</option>
-              <option value="Menunggu">Menunggu</option>
-              <option value="Diproses">Diproses</option>
-              <option value="Dikirim">Dikirim</option>
-              <option value="Selesai">Selesai</option>
-              <option value="Dibatalkan">Dibatalkan</option>
-            </select>
-          </div>
-        </div>
-
-        <div id="admin-orders-summary" class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3"></div>
-        <div id="admin-orders-list" class="mt-4 space-y-3"></div>
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         VIEW 4: AKUN PENGGUNA (Firebase Auth + Profil & Riwayat Pesanan)
+         VIEW 4: AKUN / PROFIL SAYA (Matches Images 1 & 2)
          =================================================================== -->
     <section id="view-account" aria-labelledby="account-heading" hidden>
-      <!-- State Belum Login -->
-      <div id="account-guest-card" class="mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm sm:p-8">
-        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-teal-700">
-          <svg aria-hidden="true" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+      <!-- State Belum Login (Image 1 Center Phone Aesthetic) -->
+      <div id="account-guest-card" class="auth-welcome-card mx-auto max-w-md rounded-3xl p-7 text-center shadow-2xl sm:p-9">
+        <div class="mx-auto flex h-20 w-24 items-center justify-center rounded-2xl bg-white/10 shadow-lg ring-1 ring-white/15 backdrop-blur-sm">
+          <svg viewBox="0 0 88 76" class="h-14 w-16" fill="none" aria-hidden="true">
+            <path d="M18 12h29c11 0 18 5.5 16 15-1.2 5.6-5.2 9.4-11 10.8 7 1.6 10.6 6.2 9 13.4C58.8 61.5 50.6 66 39 66H9L18 12Z" fill="#ffffff"/>
+            <path d="M29 24h14c4 0 6.5 1.8 5.8 5.2-.7 3.4-3.7 5-7.7 5H27l2-10.2Zm-4 20h15c4.5 0 7.2 2 6.4 5.8-.8 3.8-4 5.6-8.5 5.6H23l2-11.4Z" fill="#0b0f19"/>
+            <path d="M4 50C17 31 44 19 72 22c-20 4-42 14-56 32L4 50Z" fill="#e11d2e"/>
+            <path d="M62 40h19l-3 14H65l-3-14Zm0 0-2-5h-5" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
-        <h1 id="account-heading" class="mt-4 text-xl font-extrabold text-slate-900 sm:text-2xl">Akun Baypall Anda</h1>
-        <p class="mt-1.5 text-sm text-slate-600">
-          Masuk atau daftar untuk menyimpan alamat pengiriman dan melacak riwayat pesanan Anda di semua perangkat.
+        <h1 id="account-heading" class="mt-4 text-3xl font-extrabold italic tracking-tight text-white">
+          Bay <span class="text-[#ef233c]">Shop</span>
+        </h1>
+        <p class="mt-1 text-sm font-medium text-slate-300">Shop Smart, Live Better</p>
+        <p class="mt-3 text-xs leading-relaxed text-slate-400">
+          Masuk atau daftar untuk menyimpan alamat pengiriman, wishlist, serta melacak riwayat pesanan Anda di semua perangkat.
         </p>
-        <div class="mt-5 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
-          <button
-            type="button"
-            id="account-open-login-btn"
-            class="min-h-[48px] rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-teal-800 transition"
-          >
-            Masuk / Daftar Akun
+        <div class="mt-6 space-y-2.5">
+          <button type="button" id="account-open-login-btn" class="btn-bay-red flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-extrabold">
+            Masuk
+            <span aria-hidden="true">→</span>
           </button>
-          <button
-            type="button"
-            id="account-google-quick-btn"
-            class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-bold text-slate-800 hover:bg-slate-50 transition"
-          >
+          <button type="button" id="account-open-register-btn" class="flex min-h-[48px] w-full items-center justify-center rounded-full border border-white/30 bg-white/5 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-white/15">
+            Daftar Akun
+          </button>
+        </div>
+        <p class="mt-5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">atau masuk dengan</p>
+        <div class="mt-3 flex justify-center">
+          <button type="button" id="account-google-quick-btn" class="inline-flex min-h-[44px] items-center justify-center gap-2.5 rounded-full bg-white px-6 py-2 text-xs font-extrabold text-slate-900 shadow-md transition hover:bg-slate-100">
             <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24">
               <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 3.3 14.7 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/>
             </svg>
-            Masuk dengan Google
+            Google Account
           </button>
         </div>
       </div>
 
-      <!-- State Sudah Login -->
-      <div id="account-user-panel" class="space-y-6" hidden>
-        <div class="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center">
+      <!-- State Sudah Login (Image 2 Profil Saya) -->
+      <div id="account-user-panel" class="space-y-5" hidden>
+        <!-- Profile Header Card -->
+        <div class="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm sm:flex-row sm:items-center">
           <div class="flex items-center gap-4">
-            <div id="account-avatar-box" class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-teal-700 text-lg font-extrabold text-white"></div>
+            <div id="account-avatar-box" class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#e11d2e] text-xl font-extrabold text-white shadow-md ring-2 ring-rose-100"></div>
             <div class="min-w-0">
-              <h2 id="account-user-name" class="truncate text-lg font-extrabold text-slate-900">Pengguna Baypall</h2>
-              <p id="account-user-email" class="truncate text-sm text-slate-600">-</p>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 id="account-user-name" class="truncate text-lg font-extrabold text-slate-900">Pengguna Bay Shop</h2>
+                <span id="account-role-badge" class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-extrabold text-amber-900">
+                  ★ Premium Member
+                </span>
+              </div>
+              <p id="account-user-email" class="truncate text-xs text-slate-600 sm:text-sm">-</p>
               <div class="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
-                <span>ID Akun: <code id="account-user-uid" class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-slate-700">-</code></span>
-                <button type="button" id="account-copy-uid-btn" class="font-semibold text-teal-700 hover:underline">Salin ID</button>
+                <span>UID: <code id="account-user-uid" class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-slate-700">-</code></span>
+                <button type="button" id="account-copy-uid-btn" class="font-bold text-[#e11d2e] hover:underline">Salin ID</button>
               </div>
               <div class="mt-1.5 flex flex-wrap items-center gap-2">
-                <span id="account-verify-badge" class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold"></span>
-                <button
-                  type="button"
-                  id="account-resend-verify-btn"
-                  class="text-xs font-bold text-teal-700 hover:underline"
-                  hidden
-                >
-                  Kirim Ulang Email Verifikasi
+                <span id="account-verify-badge" class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold"></span>
+                <button type="button" id="account-resend-verify-btn" class="text-[11px] font-bold text-[#e11d2e] hover:underline" hidden>
+                  Kirim Ulang Verifikasi
                 </button>
               </div>
             </div>
           </div>
-          <button
-            type="button"
-            id="account-logout-btn"
-            class="min-h-[44px] self-start rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 transition sm:self-center"
-          >
-            Keluar Akun
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="account-open-admin-btn" data-nav-tab="admin" hidden class="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[#0b0f19] px-4 py-2 text-xs font-extrabold text-white shadow-sm hover:bg-slate-800">
+              <span class="h-2 w-2 rounded-full bg-[#ef233c]"></span>
+              Buka Seller Center
+            </button>
+            <button type="button" id="account-logout-btn" class="min-h-[42px] rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-100">
+              Keluar
+            </button>
+          </div>
+        </div>
+
+        <!-- Account Sub-Navigation Pills -->
+        <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          <button type="button" data-account-tab="orders" class="account-menu-btn flex items-center justify-between rounded-2xl border border-[#e11d2e] bg-rose-50 p-3.5 text-left text-xs font-extrabold text-[#e11d2e] shadow-sm transition">
+            <span>📦 Pesanan Saya</span>
+            <span aria-hidden="true">›</span>
+          </button>
+          <button type="button" data-account-tab="address" class="account-menu-btn flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-3.5 text-left text-xs font-bold text-slate-800 shadow-sm transition hover:border-rose-200">
+            <span>📍 Alamat Saya</span>
+            <span aria-hidden="true">›</span>
+          </button>
+          <button type="button" data-account-tab="wishlist" class="account-menu-btn flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-3.5 text-left text-xs font-bold text-slate-800 shadow-sm transition hover:border-rose-200">
+            <span>❤️ Wishlist (<span id="account-wishlist-count">0</span>)</span>
+            <span aria-hidden="true">›</span>
+          </button>
+          <button type="button" data-account-tab="payment" class="account-menu-btn flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-3.5 text-left text-xs font-bold text-slate-800 shadow-sm transition hover:border-rose-200">
+            <span>💳 Pembayaran &amp; Bantuan</span>
+            <span aria-hidden="true">›</span>
           </button>
         </div>
 
-        <div class="grid gap-6 lg:grid-cols-12">
-          <!-- Profil Pengiriman Tersimpan -->
-          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-5">
-            <h2 class="text-base font-extrabold text-slate-900">Alamat &amp; Kontak Utama</h2>
-            <p class="mt-0.5 text-xs text-slate-500">
-              Otomatis mengisi formulir Checkout (disimpan hemat kuota di cache lokal &amp; RTDB).
-            </p>
-            <form id="account-profile-form" class="mt-4 space-y-3.5" novalidate>
-              <div>
-                <label for="prof-name" class="mb-1 block text-xs font-bold text-slate-700">
-                  Nama Lengkap Penerima <span aria-hidden="true" class="text-red-600">*</span>
-                </label>
-                <input
-                  type="text"
-                  id="prof-name"
-                  name="name"
-                  required
-                  minlength="2"
-                  maxlength="100"
-                  autocomplete="name"
-                  data-error="prof-name-err"
-                  class="baypall-input w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-                >
-                <div id="prof-name-err" class="error-msg">
-                  <span role="img" aria-label="Error">!</span> Nama minimal 2 karakter.
+        <!-- Account Panel: Pesanan Saya -->
+        <div id="account-panel-orders" class="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">Riwayat Pesanan Akun</h2>
+              <p class="text-xs text-slate-500">Diambil hemat kuota dengan <code>get()</code> maksimal 15 pesanan terakhir.</p>
+            </div>
+            <button type="button" id="refresh-account-orders-btn" class="min-h-[36px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100">
+              Muat Ulang
+            </button>
+          </div>
+          <div id="account-orders-list" class="mt-4 space-y-2.5"></div>
+        </div>
+
+        <!-- Account Panel: Alamat Saya -->
+        <div id="account-panel-address" class="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm" hidden>
+          <h2 class="text-base font-extrabold text-slate-900">Alamat &amp; Kontak Utama</h2>
+          <p class="mt-0.5 text-xs text-slate-500">Otomatis mengisi formulir Checkout (tersimpan di cache lokal &amp; Firebase RTDB).</p>
+          <form id="account-profile-form" class="mt-4 max-w-xl space-y-3.5" novalidate>
+            <div>
+              <label for="prof-name" class="mb-1 block text-xs font-bold text-slate-700">Nama Lengkap Penerima <span class="text-red-600">*</span></label>
+              <input type="text" id="prof-name" name="name" required minlength="2" maxlength="100" autocomplete="name" data-error="prof-name-err" class="baypall-input w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm">
+              <div id="prof-name-err" class="error-msg"><span>!</span> Nama minimal 2 karakter.</div>
+            </div>
+            <div>
+              <label for="prof-phone" class="mb-1 block text-xs font-bold text-slate-700">Nomor WhatsApp / HP</label>
+              <input type="tel" id="prof-phone" name="phone" maxlength="25" inputmode="tel" autocomplete="tel" placeholder="081234567890" class="baypall-input w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm">
+            </div>
+            <div>
+              <label for="prof-addr" class="mb-1 block text-xs font-bold text-slate-700">Alamat Pengiriman Default</label>
+              <textarea id="prof-addr" name="addr" rows="3" maxlength="350" autocomplete="street-address" placeholder="Nama jalan, nomor rumah, kecamatan, kota, kode pos" class="baypall-input w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"></textarea>
+            </div>
+            <button type="submit" id="prof-save-btn" class="btn-bay-red min-h-[46px] rounded-xl px-6 py-2.5 text-sm font-extrabold">
+              Simpan Profil Pengiriman
+            </button>
+          </form>
+        </div>
+
+        <!-- Account Panel: Wishlist -->
+        <div id="account-panel-wishlist" class="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm" hidden>
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">Wishlist Saya</h2>
+              <p class="text-xs text-slate-500">Produk favorit yang Anda simpan di perangkat ini (0 kuota Firebase).</p>
+            </div>
+          </div>
+          <ul id="account-wishlist-grid" class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"></ul>
+        </div>
+
+        <!-- Account Panel: Pembayaran & Bantuan -->
+        <div id="account-panel-payment" class="grid gap-5 lg:grid-cols-2" hidden>
+          <div class="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
+            <h2 class="text-base font-extrabold text-slate-900">Metode Pembayaran Favorit</h2>
+            <p class="mt-0.5 text-xs text-slate-500">Otomatis dipilih saat Anda melakukan checkout.</p>
+            <div class="mt-4 space-y-2.5" id="pref-payment-group">
+              <label class="pay-option-card">
+                <input type="radio" name="prefPay" value="QRIS / E-Wallet">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-[#e11d2e] font-extrabold text-xs">QR</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-900">QRIS / E-Wallet</p>
+                  <p class="text-[11px] text-slate-500">GoPay, OVO, DANA, ShopeePay, QRIS</p>
                 </div>
-              </div>
-
-              <div>
-                <label for="prof-phone" class="mb-1 block text-xs font-bold text-slate-700">
-                  Nomor WhatsApp / HP
-                </label>
-                <input
-                  type="tel"
-                  id="prof-phone"
-                  name="phone"
-                  maxlength="25"
-                  inputmode="tel"
-                  autocomplete="tel"
-                  placeholder="081234567890"
-                  class="baypall-input w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-                >
-              </div>
-
-              <div>
-                <label for="prof-addr" class="mb-1 block text-xs font-bold text-slate-700">
-                  Alamat Pengiriman Default
-                </label>
-                <textarea
-                  id="prof-addr"
-                  name="addr"
-                  rows="3"
-                  maxlength="350"
-                  autocomplete="street-address"
-                  placeholder="Nama jalan, nomor rumah, kecamatan, kota, kode pos"
-                  class="baypall-input w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-                ></textarea>
-              </div>
-
-              <button
-                type="submit"
-                id="prof-save-btn"
-                class="min-h-[46px] w-full rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-teal-800 transition"
-              >
-                Simpan Profil Pengiriman
-              </button>
-            </form>
+              </label>
+              <label class="pay-option-card">
+                <input type="radio" name="prefPay" value="Transfer Bank (VA)">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700 font-extrabold text-xs">VA</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-900">Transfer Bank</p>
+                  <p class="text-[11px] text-slate-500">BCA, Mandiri, BRI, BNI Virtual Account</p>
+                </div>
+              </label>
+              <label class="pay-option-card">
+                <input type="radio" name="prefPay" value="COD (Khusus Lokal)">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 font-extrabold text-xs">COD</span>
+                <div>
+                  <p class="text-sm font-bold text-slate-900">COD (Bayar di Tempat)</p>
+                  <p class="text-[11px] text-slate-500">Khusus produk pengiriman lokal</p>
+                </div>
+              </label>
+            </div>
           </div>
 
-          <!-- Riwayat Pesanan Akun -->
-          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-7">
-            <div class="flex items-center justify-between gap-2">
+          <div class="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
+            <h2 class="text-base font-extrabold text-slate-900">Pusat Bantuan &amp; FAQ</h2>
+            <p class="mt-0.5 text-xs text-slate-500">Jawaban cepat seputar pemesanan dan pengiriman Bay Shop.</p>
+            <div class="mt-4 space-y-2">
+              <details class="help-item rounded-xl border border-slate-200 p-3">
+                <summary class="flex items-center justify-between text-xs font-bold text-slate-900 sm:text-sm">
+                  Bagaimana cara melacak pesanan saya?
+                  <span class="help-chevron text-slate-400 transition">⌄</span>
+                </summary>
+                <p class="mt-2 text-xs leading-relaxed text-slate-600">Buka menu <strong>Pesanan</strong>, lalu masukkan ID Pesanan (contoh <code>ORD-...</code>) atau pilih dari daftar pesanan terakhir Anda. Status diperbarui secara real-time!</p>
+              </details>
+              <details class="help-item rounded-xl border border-slate-200 p-3">
+                <summary class="flex items-center justify-between text-xs font-bold text-slate-900 sm:text-sm">
+                  Apa beda produk Lokal dan Luar Negeri?
+                  <span class="help-chevron text-slate-400 transition">⌄</span>
+                </summary>
+                <p class="mt-2 text-xs leading-relaxed text-slate-600">Produk Lokal dikirim dari Indonesia (estimasi 1–4 hari). Produk Luar Negeri diimpor dari negara asal seperti Jepang, Korea, atau Singapura (estimasi 5–15 hari).</p>
+              </details>
+              <details class="help-item rounded-xl border border-slate-200 p-3">
+                <summary class="flex items-center justify-between text-xs font-bold text-slate-900 sm:text-sm">
+                  Apakah semua produk terhubung ke Firebase?
+                  <span class="help-chevron text-slate-400 transition">⌄</span>
+                </summary>
+                <p class="mt-2 text-xs leading-relaxed text-slate-600">Ya! Katalog, stok, profil pengiriman, serta pembaruan status pesanan tersinkron real-time langsung dengan Firebase Realtime Database.</p>
+              </details>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         VIEW 5: BAY SHOP SELLER CENTER / PANEL ADMIN CANGGIH (Image 3)
+         =================================================================== -->
+    <section id="view-admin" aria-labelledby="admin-heading" hidden>
+      <div class="grid gap-5 lg:grid-cols-12">
+        <!-- Sidebar Seller Center (Desktop) / Top Horizontal Pills (Mobile) -->
+        <aside class="lg:col-span-3">
+          <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm lg:sticky lg:top-20 lg:p-4">
+            <div class="mb-3 hidden items-center gap-2.5 border-b border-slate-100 pb-3 lg:flex">
+              <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#e11d2e] text-white shadow-sm">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1"/>
+                </svg>
+              </span>
               <div>
-                <h2 class="text-base font-extrabold text-slate-900">Riwayat Pesanan Akun</h2>
-                <p class="text-xs text-slate-500">Diambil sekali pakai <code>get()</code> maksimal 15 pesanan terakhir.</p>
+                <h1 id="admin-heading" class="text-sm font-extrabold text-slate-900">Seller Center</h1>
+                <p class="text-[11px] font-semibold text-slate-500">Panel Admin Bay Shop</p>
               </div>
-              <button
-                type="button"
-                id="refresh-account-orders-btn"
-                class="min-h-[36px] rounded-lg border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-bold text-slate-700 hover:bg-slate-100"
-              >
-                Muat Ulang
+            </div>
+
+            <div class="no-scrollbar flex gap-2 overflow-x-auto lg:flex-col lg:overflow-visible" role="group" aria-label="Menu Seller Center">
+              <button type="button" data-admin-page="dashboard" aria-pressed="true" class="admin-subnav-btn flex shrink-0 items-center gap-2 rounded-xl bg-[#e11d2e] px-3.5 py-2.5 text-xs font-extrabold text-white shadow-sm transition lg:w-full lg:text-sm">
+                <span>📊</span>
+                <span>Dashboard</span>
+              </button>
+              <button type="button" data-admin-page="add" aria-pressed="false" class="admin-subnav-btn flex shrink-0 items-center gap-2 rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100 transition lg:w-full lg:text-sm">
+                <span>➕</span>
+                <span>Tambah Produk</span>
+              </button>
+              <button type="button" data-admin-page="products" aria-pressed="false" class="admin-subnav-btn flex shrink-0 items-center justify-between gap-2 rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100 transition lg:w-full lg:text-sm">
+                <span class="flex items-center gap-2"><span>📦</span> <span>Kelola Produk</span></span>
+                <span id="admin-products-count" class="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-extrabold text-slate-800">0</span>
+              </button>
+              <button type="button" data-admin-page="orders" aria-pressed="false" class="admin-subnav-btn flex shrink-0 items-center justify-between gap-2 rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100 transition lg:w-full lg:text-sm">
+                <span class="flex items-center gap-2"><span>🧾</span> <span>Pesanan</span></span>
+                <span id="admin-orders-count" class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-900">0</span>
+              </button>
+              <button type="button" data-admin-page="settings" aria-pressed="false" class="admin-subnav-btn flex shrink-0 items-center gap-2 rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100 transition lg:w-full lg:text-sm">
+                <span>⚙️</span>
+                <span>Sistem &amp; Firebase</span>
               </button>
             </div>
-            <div id="account-orders-list" class="mt-4 space-y-2.5"></div>
+
+            <!-- Live Listener Indicator -->
+            <div class="mt-3 hidden border-t border-slate-100 pt-3 lg:block">
+              <span id="admin-listener-badge" class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-slate-100 px-3 py-2 text-[11px] font-bold text-slate-600">
+                <span class="h-2 w-2 rounded-full bg-slate-400" aria-hidden="true"></span>
+                Listener nonaktif
+              </span>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Main Seller Center Workspace -->
+        <div class="space-y-5 lg:col-span-9">
+          <!-- SUB-HALAMAN 1: DASHBOARD PENJUAL (Image 3) -->
+          <div id="admin-page-dashboard" class="space-y-5">
+            <!-- Crimson Hero KPI Card -->
+            <div class="seller-kpi-hero rounded-3xl p-5 sm:p-7">
+              <div class="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <p class="text-xs font-bold uppercase tracking-wider text-rose-100">Total Penjualan (Aktif)</p>
+                  <p id="dash-total-revenue" class="tabular-nums mt-1 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Rp 0</p>
+                  <div class="mt-2 flex flex-wrap items-center gap-2">
+                    <span id="dash-revenue-badge" class="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-bold text-white backdrop-blur-sm">
+                      ↑ Real-time dari Firebase
+                    </span>
+                    <span id="dash-orders-meta" class="text-xs text-rose-100">Memuat data pesanan...</span>
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" data-admin-jump="add" class="rounded-full bg-white px-4 py-2 text-xs font-extrabold text-[#e11d2e] shadow-sm transition hover:bg-rose-50">
+                    + Tambah Produk
+                  </button>
+                  <button type="button" id="dash-export-csv-btn" class="rounded-full border border-white/40 bg-white/10 px-4 py-2 text-xs font-bold text-white backdrop-blur-sm transition hover:bg-white/20">
+                    Ekspor CSV
+                  </button>
+                </div>
+              </div>
+              <!-- Subtle Hero Mini Sparkline -->
+              <div id="dash-hero-sparkline" class="mt-4 h-16 w-full opacity-90"></div>
+            </div>
+
+            <!-- 4 KPI Cards -->
+            <div id="dash-kpi-grid" class="grid grid-cols-2 gap-3 sm:grid-cols-4"></div>
+
+            <!-- Charts & Popular Products Grid -->
+            <div class="grid gap-5 xl:grid-cols-12">
+              <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-7">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <h2 class="text-base font-extrabold text-slate-900">Grafik Penjualan Real-Time</h2>
+                    <p class="text-xs text-slate-500">Ringkasan omzet dari 30 pesanan terakhir di Firebase RTDB.</p>
+                  </div>
+                  <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-extrabold text-emerald-700">Live</span>
+                </div>
+                <div id="dash-sales-chart" class="mt-4 min-h-[190px] w-full"></div>
+              </div>
+
+              <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-5">
+                <div class="flex items-center justify-between">
+                  <h2 class="text-base font-extrabold text-slate-900">Produk Terlaris</h2>
+                  <button type="button" data-admin-jump="products" class="text-xs font-bold text-[#e11d2e] hover:underline">Kelola ›</button>
+                </div>
+                <ul id="dash-popular-products" class="mt-3 space-y-2.5"></ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-HALAMAN 2: TAMBAH PRODUK (2-Kolom + Live Storefront Preview!) -->
+          <div id="admin-page-add" class="grid gap-5 xl:grid-cols-12" hidden>
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 xl:col-span-8">
+              <div class="flex flex-wrap items-center justify-between gap-2.5">
+                <div>
+                  <h2 class="text-lg font-extrabold text-slate-900">Tambah Produk Baru</h2>
+                  <p class="mt-0.5 text-xs text-slate-500">Menulis atomik ke <code>products_list</code>, <code>products_detail</code>, &amp; <code>meta/catalogVersion</code>.</p>
+                </div>
+                <button type="button" id="seed-sample-btn" class="min-h-[38px] rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-extrabold text-[#e11d2e] transition hover:bg-rose-100">
+                  Isi 14 Produk Contoh
+                </button>
+              </div>
+
+              <form id="admin-product-form" class="mt-4 space-y-3.5" novalidate>
+                <div>
+                  <label for="adm-name" class="mb-1 block text-xs font-bold text-slate-700">Nama Produk <span class="text-red-600">*</span></label>
+                  <input type="text" id="adm-name" name="n" required minlength="2" maxlength="120" data-error="adm-name-err" placeholder="Mis. Headphone Bluetooth Studio Pro" class="baypall-input w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                  <div id="adm-name-err" class="error-msg"><span>!</span> Nama produk minimal 2 karakter.</div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label for="adm-price" class="mb-1 block text-xs font-bold text-slate-700">Harga (IDR) <span class="text-red-600">*</span></label>
+                    <input type="number" id="adm-price" name="p" required min="100" max="1000000000" step="1" inputmode="numeric" data-error="adm-price-err" placeholder="299000" class="baypall-input w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                    <div id="adm-price-err" class="error-msg"><span>!</span> Harga valid 100–1.000.000.000.</div>
+                  </div>
+                  <div>
+                    <label for="adm-stock" class="mb-1 block text-xs font-bold text-slate-700">Stok <span class="text-red-600">*</span></label>
+                    <input type="number" id="adm-stock" name="stock" required min="0" max="999999" inputmode="numeric" value="25" data-error="adm-stock-err" class="baypall-input w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                    <div id="adm-stock-err" class="error-msg"><span>!</span> Stok 0–999.999.</div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label for="adm-origin" class="mb-1 block text-xs font-bold text-slate-700">Asal Produk <span class="text-red-600">*</span></label>
+                    <select id="adm-origin" name="o" required class="baypall-input w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
+                      <option value="lokal">Produk Lokal</option>
+                      <option value="global">Luar Negeri</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="adm-country" class="mb-1 block text-xs font-bold text-slate-700">Negara Asal <span class="text-red-600">*</span></label>
+                    <input type="text" id="adm-country" name="c" required minlength="2" maxlength="48" value="Indonesia" data-error="adm-country-err" placeholder="Indonesia / Jepang / Korea" class="baypall-input w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                    <div id="adm-country-err" class="error-msg"><span>!</span> Negara asal wajib diisi.</div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label for="adm-category" class="mb-1 block text-xs font-bold text-slate-700">Kategori <span class="text-red-600">*</span></label>
+                    <input type="text" id="adm-category" name="cat" list="category-suggestions" required minlength="2" maxlength="40" data-error="adm-cat-err" placeholder="Elektronik" class="baypall-input w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                    <datalist id="category-suggestions">
+                      <option value="Elektronik">
+                      <option value="Fashion">
+                      <option value="Sepatu">
+                      <option value="Rumah Tangga">
+                      <option value="Kecantikan">
+                      <option value="Olahraga">
+                      <option value="Kuliner">
+                      <option value="Hobi &amp; Gaming">
+                    </datalist>
+                    <div id="adm-cat-err" class="error-msg"><span>!</span> Kategori wajib diisi.</div>
+                  </div>
+                  <div>
+                    <label for="adm-etd" class="mb-1 block text-xs font-bold text-slate-700">Estimasi Kirim</label>
+                    <input type="text" id="adm-etd" name="etd" maxlength="32" value="2–3 hari" placeholder="2–3 hari / 7–12 hari" class="baypall-input w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                  </div>
+                </div>
+
+                <!-- Quick Category Chips -->
+                <div class="flex flex-wrap gap-1.5" aria-label="Pilih cepat kategori">
+                  <button type="button" data-quick-cat="Elektronik" class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:border-rose-300 hover:text-[#e11d2e]">Elektronik</button>
+                  <button type="button" data-quick-cat="Fashion" class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:border-rose-300 hover:text-[#e11d2e]">Fashion</button>
+                  <button type="button" data-quick-cat="Sepatu" class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:border-rose-300 hover:text-[#e11d2e]">Sepatu</button>
+                  <button type="button" data-quick-cat="Kecantikan" class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:border-rose-300 hover:text-[#e11d2e]">Kecantikan</button>
+                  <button type="button" data-quick-cat="Rumah Tangga" class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:border-rose-300 hover:text-[#e11d2e]">Rumah Tangga</button>
+                  <button type="button" data-quick-cat="Kuliner" class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:border-rose-300 hover:text-[#e11d2e]">Kuliner</button>
+                  <button type="button" data-quick-cat="Olahraga" class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:border-rose-300 hover:text-[#e11d2e]">Olahraga</button>
+                  <button type="button" data-quick-cat="Hobi & Gaming" class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:border-rose-300 hover:text-[#e11d2e]">Hobi &amp; Gaming</button>
+                </div>
+
+                <div>
+                  <label for="adm-img" class="mb-1 block text-xs font-bold text-slate-700">URL Gambar Eksternal (WebP/CDN) <span class="text-red-600">*</span></label>
+                  <input type="url" id="adm-img" name="img" required maxlength="1500" data-error="adm-img-err" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="https://images.unsplash.com/..." class="baypall-input w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                  <div id="adm-img-err" class="error-msg"><span>!</span> Masukkan URL gambar https:// yang valid.</div>
+                </div>
+
+                <div>
+                  <label for="adm-spec" class="mb-1 block text-xs font-bold text-slate-700">Spesifikasi Ringkas</label>
+                  <input type="text" id="adm-spec" name="spec" maxlength="500" placeholder="Mis. Berat: 250g • Garansi Resmi 1 Tahun" class="baypall-input w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                </div>
+
+                <div>
+                  <label for="adm-desc" class="mb-1 block text-xs font-bold text-slate-700">Deskripsi Produk <span class="text-red-600">*</span></label>
+                  <textarea id="adm-desc" name="desc" rows="3" required maxlength="2000" data-error="adm-desc-err" placeholder="Tulis keunggulan & detail produk..." class="baypall-input w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
+                  <div id="adm-desc-err" class="error-msg"><span>!</span> Deskripsi produk wajib diisi.</div>
+                </div>
+
+                <div class="flex gap-2.5 pt-1">
+                  <button type="reset" class="min-h-[48px] rounded-xl border border-slate-300 bg-white px-4 text-sm font-bold text-slate-700 hover:bg-slate-50">Reset</button>
+                  <button type="submit" id="adm-submit-btn" class="btn-bay-red min-h-[48px] flex-1 rounded-xl px-4 py-3 text-sm font-extrabold">
+                    Simpan &amp; Terbitkan Produk
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Live Preview Card Column -->
+            <div class="xl:col-span-4">
+              <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm xl:sticky xl:top-20">
+                <p class="mb-3 text-xs font-extrabold uppercase tracking-wider text-slate-500">Live Preview Kartu Produk</p>
+                <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                  <div class="relative aspect-square overflow-hidden bg-slate-100">
+                    <img id="adm-preview-img" src="./assets/logo.png" alt="Preview produk" class="h-full w-full object-cover">
+                    <span id="adm-preview-origin" class="absolute left-2.5 top-2.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800">
+                      Lokal • Indonesia
+                    </span>
+                  </div>
+                  <div class="p-3.5">
+                    <p id="adm-preview-cat" class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Kategori</p>
+                    <p id="adm-preview-name" class="mt-0.5 line-clamp-2 text-sm font-bold text-slate-900">Nama Produk Anda</p>
+                    <p id="adm-preview-price" class="tabular-nums mt-1.5 text-lg font-extrabold text-[#e11d2e]">Rp 0</p>
+                    <p id="adm-preview-etd" class="mt-0.5 text-[11px] text-slate-500">Estimasi tiba: 2–3 hari • Stok: 25</p>
+                    <div class="mt-3 rounded-xl bg-[#e11d2e] py-2 text-center text-xs font-extrabold text-white">+ Keranjang</div>
+                  </div>
+                </div>
+                <p class="mt-3 text-[11px] leading-relaxed text-slate-500">
+                  Tips: gunakan URL gambar langsung berawalan <code>https://</code> dari Cloudinary, ImgBB, atau Unsplash agar cepat dan hemat kuota.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-HALAMAN 3: KELOLA, EDIT, DUPLIKAT & HAPUS PRODUK -->
+          <div id="admin-page-products" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" hidden>
+            <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-900">Kelola &amp; Edit Produk</h2>
+                <p class="mt-0.5 text-xs text-slate-500">Edit, duplikat, atau hapus produk sekaligus dari <code>products_list</code> &amp; <code>products_detail</code>.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="admin-refresh-products-btn" class="min-h-[38px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100">
+                  Segarkan
+                </button>
+                <button type="button" id="admin-load-more-products-btn" class="min-h-[38px] rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-extrabold text-[#e11d2e] hover:bg-rose-100" hidden>
+                  Muat 12 Lagi
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-4 flex flex-col gap-2.5 sm:flex-row">
+              <div class="flex-1">
+                <label for="admin-product-search" class="sr-only">Cari produk</label>
+                <input type="search" id="admin-product-search" placeholder="Cari nama produk, kategori, atau ID..." autocorrect="off" autocapitalize="none" spellcheck="false" class="baypall-input w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm">
+              </div>
+              <select id="admin-product-origin-filter" aria-label="Filter asal produk di admin" class="baypall-input rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 sm:w-40">
+                <option value="all">Semua Asal</option>
+                <option value="lokal">Produk Lokal</option>
+                <option value="global">Luar Negeri</option>
+              </select>
+              <select id="admin-product-sort" aria-label="Urutkan produk admin" class="baypall-input rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 sm:w-40">
+                <option value="default">Terbaru</option>
+                <option value="price-asc">Harga Termurah</option>
+                <option value="price-desc">Harga Termahal</option>
+                <option value="name-asc">Nama A–Z</option>
+              </select>
+            </div>
+
+            <ul id="admin-products-list" class="mt-4 divide-y divide-slate-100"></ul>
+          </div>
+
+          <!-- SUB-HALAMAN 4: PANTAU PEMESANAN PELANGGAN (REAL-TIME) -->
+          <div id="admin-page-orders" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" hidden>
+            <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-900">Pantau Pemesanan (Real-Time)</h2>
+                <p class="mt-0.5 text-xs text-slate-500">Listener <code>onValue</code> aktif untuk 30 pesanan terbaru dari Firebase RTDB.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="admin-export-orders-csv-btn" class="min-h-[38px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100">
+                  Ekspor CSV
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-4 flex flex-col gap-2.5 sm:flex-row">
+              <div class="flex-1">
+                <label for="admin-order-search" class="sr-only">Cari pesanan</label>
+                <input type="search" id="admin-order-search" placeholder="Cari No. Pesanan, nama, atau nomor HP..." class="baypall-input w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm">
+              </div>
+              <select id="admin-order-status-filter" aria-label="Filter status pesanan" class="baypall-input rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 sm:w-44">
+                <option value="all">Semua Status</option>
+                <option value="Menunggu">Menunggu</option>
+                <option value="Diproses">Diproses</option>
+                <option value="Dikirim">Dikirim</option>
+                <option value="Selesai">Selesai</option>
+                <option value="Dibatalkan">Dibatalkan</option>
+              </select>
+            </div>
+
+            <div id="admin-orders-summary" class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3"></div>
+            <div id="admin-orders-list" class="mt-4 space-y-3"></div>
+          </div>
+
+          <!-- SUB-HALAMAN 5: SISTEM & DIAGNOSTIK FIREBASE -->
+          <div id="admin-page-settings" class="space-y-5" hidden>
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+              <h2 class="text-lg font-extrabold text-slate-900">Status Sistem &amp; Firebase</h2>
+              <p class="mt-0.5 text-xs text-slate-500">Pantau koneksi real-time, versi katalog, dan kelola cache lokal.</p>
+
+              <div id="admin-system-stats" class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
+
+              <div class="mt-5 flex flex-wrap gap-2.5 border-t border-slate-100 pt-4">
+                <button type="button" id="sys-force-sync-btn" class="btn-bay-red min-h-[42px] rounded-xl px-4 py-2 text-xs font-extrabold">
+                  Paksa Sinkronisasi Katalog
+                </button>
+                <button type="button" id="sys-clear-cache-btn" class="min-h-[42px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">
+                  Bersihkan Cache Lokal
+                </button>
+                <button type="button" id="sys-export-catalog-btn" class="min-h-[42px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">
+                  Ekspor Katalog (JSON)
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="mx-auto mt-10 max-w-6xl border-t border-slate-200 px-4 py-6 text-center text-xs text-slate-500 sm:px-6">
-    <p class="font-semibold text-slate-700">Baypall — Aplikasi Belanja Online Lokal &amp; Luar Negeri</p>
-    <p class="mt-1">Dioptimalkan untuk Firebase Spark Plan: node datar, lazy detail, cache TTL 15 menit, dan listener terseleksi.</p>
+  <!-- FOOTER -->
+  <footer class="mx-auto mt-10 max-w-7xl border-t border-slate-200 px-4 py-7 text-center sm:px-6">
+    <div class="flex flex-col items-center justify-between gap-3 sm:flex-row sm:text-left">
+      <div class="flex items-center gap-2">
+        <span class="text-lg font-extrabold italic text-slate-900">Bay <span class="text-[#e11d2e]">Shop</span></span>
+        <span class="text-xs font-medium text-slate-400">• Shop Smart, Live Better</span>
+      </div>
+      <p class="text-xs text-slate-500">Solusi Belanja Online Lokal &amp; Luar Negeri • Real-time Firebase RTDB</p>
+    </div>
   </footer>
 
   <!-- =====================================================================
-       MOBILE BOTTOM NAVIGATION (Mobile-First)
+       MOBILE BOTTOM NAVIGATION (5 Clean Tabs — Matches Images 1, 2, 4)
        ===================================================================== -->
-  <nav
-    aria-label="Navigasi seluler"
-    class="bottom-nav-safe fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur-md md:hidden"
-  >
-    <ul id="mobile-nav-list" class="grid grid-cols-4 items-center px-1 pt-1.5">
+  <nav aria-label="Navigasi seluler" class="bottom-nav-safe fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur-md md:hidden">
+    <ul id="mobile-nav-list" class="grid grid-cols-5 items-center px-1 pt-1.5">
       <li>
-        <button type="button" data-nav-tab="catalog" class="mobile-nav-btn flex w-full flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-bold text-teal-700" aria-current="page">
+        <button type="button" data-nav-tab="catalog" class="mobile-nav-btn flex w-full flex-col items-center gap-0.5 rounded-xl py-1.5 text-[10px] font-bold text-[#e11d2e]" aria-current="page">
           <svg aria-hidden="true" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
           </svg>
-          Katalog
+          Beranda
         </button>
       </li>
       <li>
-        <button type="button" id="open-cart-mobile-btn" class="relative flex w-full flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold text-slate-600">
+        <button type="button" data-nav-tab="categories" class="mobile-nav-btn flex w-full flex-col items-center gap-0.5 rounded-xl py-1.5 text-[10px] font-semibold text-slate-500">
+          <svg aria-hidden="true" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+          </svg>
+          Kategori
+        </button>
+      </li>
+      <li>
+        <button type="button" id="open-cart-mobile-btn" class="relative flex w-full flex-col items-center gap-0.5 rounded-xl py-1.5 text-[10px] font-semibold text-slate-500">
           <svg aria-hidden="true" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
           </svg>
           Keranjang
-          <span id="cart-count-mobile" class="absolute right-2.5 top-0.5 inline-flex min-w-[1.1rem] items-center justify-center rounded-full bg-amber-400 px-1 text-[10px] font-extrabold text-slate-900">0</span>
+          <span id="cart-count-mobile" class="absolute right-2.5 top-0.5 inline-flex min-w-[1.05rem] items-center justify-center rounded-full bg-[#e11d2e] px-1 text-[10px] font-extrabold text-white tabular-nums">0</span>
         </button>
       </li>
       <li>
-        <button type="button" data-nav-tab="orders" class="mobile-nav-btn flex w-full flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold text-slate-600">
+        <button type="button" data-nav-tab="orders" class="mobile-nav-btn flex w-full flex-col items-center gap-0.5 rounded-xl py-1.5 text-[10px] font-semibold text-slate-500">
           <svg aria-hidden="true" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
           </svg>
@@ -989,59 +1261,37 @@
         </button>
       </li>
       <li>
-        <button type="button" data-nav-tab="account" class="mobile-nav-btn flex w-full flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold text-slate-600">
+        <button type="button" data-nav-tab="account" class="mobile-nav-btn flex w-full flex-col items-center gap-0.5 rounded-xl py-1.5 text-[10px] font-semibold text-slate-500">
           <svg aria-hidden="true" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
           </svg>
           Akun
         </button>
       </li>
-      <li id="nav-admin-mobile-item" hidden>
-        <button type="button" data-nav-tab="admin" class="mobile-nav-btn flex w-full flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold text-slate-600">
-          <svg aria-hidden="true" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-          </svg>
-          Admin
-        </button>
-      </li>
     </ul>
   </nav>
 
   <!-- =====================================================================
-       NATIVE <dialog> 1: DETAIL PRODUK (Lazy-fetch products_detail/{id})
+       DIALOG 1: DETAIL PRODUK (Image 2: + Keranjang & Beli Sekarang)
        ===================================================================== -->
   <dialog id="dialog-product" closedby="any" aria-labelledby="dialog-product-title">
     <div class="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
-      <h1 id="dialog-product-title" class="text-base font-extrabold text-slate-900 line-clamp-2">Detail Produk</h1>
-      <button
-        type="button"
-        data-close-dialog="dialog-product"
-        class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-900"
-        aria-label="Tutup detail produk"
-      >
-        <svg aria-hidden="true" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-        </svg>
+      <h2 id="dialog-product-title" class="line-clamp-1 text-base font-extrabold text-slate-900">Detail Produk</h2>
+      <button type="button" data-close-dialog="dialog-product" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-900" aria-label="Tutup detail produk">
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
       </button>
     </div>
     <div id="dialog-product-body" class="flex-1 overflow-y-auto p-5"></div>
   </dialog>
 
   <!-- =====================================================================
-       NATIVE <dialog> 2: KERANJANG BELANJA (localStorage)
+       DIALOG 2: KERANJANG BELANJA (Images 1, 2, 4: Checkbox + Pilih Semua)
        ===================================================================== -->
   <dialog id="dialog-cart" closedby="any" aria-labelledby="dialog-cart-title">
     <div class="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
-      <h1 id="dialog-cart-title" class="text-base font-extrabold text-slate-900">Keranjang Belanja</h1>
-      <button
-        type="button"
-        data-close-dialog="dialog-cart"
-        class="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-900"
-        aria-label="Tutup keranjang belanja"
-      >
-        <svg aria-hidden="true" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-        </svg>
+      <h2 id="dialog-cart-title" class="text-base font-extrabold text-slate-900">Keranjang Belanja</h2>
+      <button type="button" data-close-dialog="dialog-cart" class="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-900" aria-label="Tutup keranjang">
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
       </button>
     </div>
     <div id="dialog-cart-body" class="flex-1 overflow-y-auto p-5"></div>
@@ -1049,174 +1299,146 @@
   </dialog>
 
   <!-- =====================================================================
-       NATIVE <dialog> 3: FORMULIR CHECKOUT
+       DIALOG 3: CHECKOUT 3-STEP + METODE PEMBAYARAN (Images 2 & 3)
        ===================================================================== -->
   <dialog id="dialog-checkout" closedby="any" aria-labelledby="dialog-checkout-title">
     <div class="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
-      <h1 id="dialog-checkout-title" class="text-base font-extrabold text-slate-900">Checkout Pesanan</h1>
-      <button
-        type="button"
-        data-close-dialog="dialog-checkout"
-        class="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-900"
-        aria-label="Tutup formulir checkout"
-      >
-        <svg aria-hidden="true" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-        </svg>
+      <h2 id="dialog-checkout-title" class="text-base font-extrabold text-slate-900">Checkout</h2>
+      <button type="button" data-close-dialog="dialog-checkout" class="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-900" aria-label="Tutup checkout">
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
       </button>
     </div>
 
+    <!-- 3-Step Visual Progress Bar -->
+    <div class="grid grid-cols-3 border-b border-slate-100 bg-slate-50 px-5 py-2.5 text-center text-[11px] font-bold">
+      <div class="flex flex-col items-center gap-1 text-[#e11d2e]">
+        <span class="h-2.5 w-2.5 rounded-full bg-[#e11d2e]"></span>
+        <span>Alamat</span>
+      </div>
+      <div class="flex flex-col items-center gap-1 text-[#e11d2e]">
+        <span class="h-2.5 w-2.5 rounded-full bg-[#e11d2e]"></span>
+        <span>Pengiriman</span>
+      </div>
+      <div class="flex flex-col items-center gap-1 text-slate-900">
+        <span class="h-2.5 w-2.5 rounded-full bg-[#e11d2e] ring-4 ring-rose-100"></span>
+        <span>Pembayaran</span>
+      </div>
+    </div>
+
     <form id="checkout-form" class="flex-1 space-y-4 overflow-y-auto p-5" novalidate>
-      <div id="checkout-summary-box" class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm"></div>
+      <div id="checkout-summary-box" class="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-sm"></div>
 
       <div>
-        <label for="chk-name" class="mb-1 block text-xs font-bold text-slate-700">
-          Nama Lengkap Penerima <span aria-hidden="true" class="text-red-600">*</span>
-        </label>
-        <input
-          type="text"
-          id="chk-name"
-          name="name"
-          required
-          minlength="2"
-          maxlength="100"
-          autocomplete="name"
-          data-error="chk-name-err"
-          placeholder="Nama sesuai penerima paket"
-          class="baypall-input w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
-        >
-        <div id="chk-name-err" class="error-msg">
-          <span role="img" aria-label="Error">!</span> Masukkan nama lengkap minimal 2 karakter.
+        <label for="chk-name" class="mb-1 block text-xs font-bold text-slate-700">Nama Lengkap Penerima <span class="text-red-600">*</span></label>
+        <input type="text" id="chk-name" name="name" required minlength="2" maxlength="100" autocomplete="name" data-error="chk-name-err" placeholder="Nama penerima paket" class="baypall-input w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
+        <div id="chk-name-err" class="error-msg"><span>!</span> Masukkan nama lengkap minimal 2 karakter.</div>
+      </div>
+
+      <div>
+        <label for="chk-phone" class="mb-1 block text-xs font-bold text-slate-700">Nomor WhatsApp / HP <span class="text-red-600">*</span></label>
+        <input type="tel" id="chk-phone" name="phone" required minlength="6" maxlength="25" inputmode="tel" autocomplete="tel" data-error="chk-phone-err" placeholder="081234567890" class="baypall-input w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
+        <div id="chk-phone-err" class="error-msg"><span>!</span> Masukkan nomor telepon aktif minimal 6 digit.</div>
+      </div>
+
+      <div>
+        <label for="chk-address" class="mb-1 block text-xs font-bold text-slate-700">Alamat Pengiriman Lengkap <span class="text-red-600">*</span></label>
+        <textarea id="chk-address" name="addr" rows="2" required minlength="5" maxlength="350" autocomplete="street-address" data-error="chk-addr-err" placeholder="Nama jalan, no. rumah, kecamatan, kota, kode pos" class="baypall-input w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"></textarea>
+        <div id="chk-addr-err" class="error-msg"><span>!</span> Masukkan alamat lengkap minimal 5 karakter.</div>
+      </div>
+
+      <!-- Visual Payment Method Radio Cards -->
+      <fieldset>
+        <legend class="mb-2 text-xs font-bold uppercase tracking-wide text-slate-700">Metode Pembayaran</legend>
+        <div class="space-y-2">
+          <label class="pay-option-card">
+            <input type="radio" name="pay" value="QRIS / E-Wallet" checked>
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-xs font-extrabold text-[#e11d2e]">QR</span>
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-slate-900">QRIS / E-Wallet</p>
+              <p class="text-[11px] text-slate-500">GoPay, OVO, DANA, ShopeePay, QRIS Instan</p>
+            </div>
+          </label>
+          <label class="pay-option-card">
+            <input type="radio" name="pay" value="Transfer Bank (VA)">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-xs font-extrabold text-sky-700">VA</span>
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-slate-900">Transfer Bank</p>
+              <p class="text-[11px] text-slate-500">BCA, Mandiri, BRI, BNI Virtual Account</p>
+            </div>
+          </label>
+          <label class="pay-option-card">
+            <input type="radio" name="pay" value="COD (Khusus Lokal)">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-xs font-extrabold text-emerald-700">COD</span>
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-slate-900">COD (Bayar di Tempat)</p>
+              <p class="text-[11px] text-slate-500">Khusus produk pengiriman lokal</p>
+            </div>
+          </label>
         </div>
-      </div>
+      </fieldset>
 
       <div>
-        <label for="chk-phone" class="mb-1 block text-xs font-bold text-slate-700">
-          Nomor WhatsApp / HP <span aria-hidden="true" class="text-red-600">*</span>
-        </label>
-        <span id="chk-phone-hint" class="mb-1 block text-[11px] text-slate-500">Digunakan kurir untuk konfirmasi pengantaran.</span>
-        <input
-          type="tel"
-          id="chk-phone"
-          name="phone"
-          required
-          minlength="6"
-          maxlength="25"
-          inputmode="tel"
-          autocomplete="tel"
-          aria-describedby="chk-phone-hint"
-          data-error="chk-phone-err"
-          placeholder="081234567890"
-          class="baypall-input w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
-        >
-        <div id="chk-phone-err" class="error-msg">
-          <span role="img" aria-label="Error">!</span> Masukkan nomor telepon aktif minimal 6 digit.
-        </div>
-      </div>
-
-      <div>
-        <label for="chk-address" class="mb-1 block text-xs font-bold text-slate-700">
-          Alamat Pengiriman Lengkap <span aria-hidden="true" class="text-red-600">*</span>
-        </label>
-        <textarea
-          id="chk-address"
-          name="addr"
-          rows="3"
-          required
-          minlength="5"
-          maxlength="350"
-          autocomplete="street-address"
-          data-error="chk-addr-err"
-          placeholder="Nama jalan, nomor rumah, kecamatan, kota, dan kode pos"
-          class="baypall-input w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
-        ></textarea>
-        <div id="chk-addr-err" class="error-msg">
-          <span role="img" aria-label="Error">!</span> Masukkan alamat pengiriman lengkap (min. 5 karakter).
-        </div>
-      </div>
-
-      <div>
-        <label for="chk-pay" class="mb-1 block text-xs font-bold text-slate-700">
-          Metode Pembayaran
-        </label>
-        <select
-          id="chk-pay"
-          name="pay"
-          class="baypall-input w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm"
-        >
-          <option value="QRIS / E-Wallet">QRIS / E-Wallet</option>
-          <option value="Transfer Bank (VA)">Transfer Bank (VA)</option>
-          <option value="COD (Khusus Lokal)">COD (Khusus Produk Lokal)</option>
-        </select>
-      </div>
-
-      <div>
-        <label for="chk-note" class="mb-1 block text-xs font-bold text-slate-700">
-          Catatan Penjual (Opsional)
-        </label>
-        <input
-          type="text"
-          id="chk-note"
-          name="note"
-          maxlength="200"
-          placeholder="Mis. Tolong bungkus bubble wrap tebal"
-          class="baypall-input w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
-        >
+        <label for="chk-note" class="mb-1 block text-xs font-bold text-slate-700">Catatan Penjual (Opsional)</label>
+        <input type="text" id="chk-note" name="note" maxlength="200" placeholder="Mis. Tolong bungkus bubble wrap tebal" class="baypall-input w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
       </div>
 
       <div class="flex gap-2.5 pt-2">
-        <button
-          type="button"
-          data-close-dialog="dialog-checkout"
-          class="min-h-[48px] flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50"
-        >
+        <button type="button" data-close-dialog="dialog-checkout" class="min-h-[48px] flex-1 rounded-full border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50">
           Batal
         </button>
-        <button
-          type="submit"
-          id="chk-submit-btn"
-          class="min-h-[48px] flex-[2] rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-teal-800"
-        >
-          Kirim Pesanan
+        <button type="submit" id="chk-submit-btn" class="btn-bay-red min-h-[48px] flex-[2] rounded-full px-4 py-2.5 text-sm font-extrabold">
+          Bayar Sekarang →
         </button>
       </div>
     </form>
   </dialog>
 
   <!-- =====================================================================
-       NATIVE <dialog> 4: MASUK / DAFTAR AKUN (Firebase Auth)
+       DIALOG 4: PESANAN BERHASIL (Image 4: Green Check + Lacak Pesanan)
+       ===================================================================== -->
+  <dialog id="dialog-order-success" closedby="any" aria-labelledby="order-success-title">
+    <div class="p-6 text-center sm:p-8">
+      <div class="success-pop mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 shadow-inner">
+        <svg class="h-11 w-11" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+        </svg>
+      </div>
+      <h2 id="order-success-title" class="mt-4 text-xl font-extrabold text-slate-900 sm:text-2xl">Pesanan Berhasil!</h2>
+      <p class="mt-1.5 text-sm text-slate-500">Pesanan Anda sudah masuk ke sistem Firebase dan sedang diproses oleh penjual.</p>
+      <div class="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">No. Pesanan</p>
+        <p id="order-success-id" class="mt-1 font-mono text-sm font-extrabold text-slate-900">-</p>
+        <p id="order-success-total" class="tabular-nums mt-1 text-base font-extrabold text-[#e11d2e]">Rp 0</p>
+      </div>
+      <div class="mt-5 flex flex-col gap-2">
+        <button type="button" id="order-success-track-btn" class="btn-bay-red min-h-[48px] w-full rounded-full px-5 py-2.5 text-sm font-extrabold">
+          Lacak Pesanan Real-Time
+        </button>
+        <button type="button" data-close-dialog="dialog-order-success" class="min-h-[44px] w-full rounded-full border border-slate-200 bg-white px-5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50">
+          Lanjut Belanja
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- =====================================================================
+       DIALOG 5: MASUK / DAFTAR AKUN (Firebase Auth)
        ===================================================================== -->
   <dialog id="dialog-auth" closedby="any" aria-labelledby="dialog-auth-title">
     <div class="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
-      <h1 id="dialog-auth-title" class="text-base font-extrabold text-slate-900">Masuk ke Baypall</h1>
-      <button
-        type="button"
-        data-close-dialog="dialog-auth"
-        class="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-900"
-        aria-label="Tutup dialog akun"
-      >
-        <svg aria-hidden="true" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-        </svg>
+      <h2 id="dialog-auth-title" class="text-base font-extrabold text-slate-900">Masuk ke Bay Shop</h2>
+      <button type="button" data-close-dialog="dialog-auth" class="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-900" aria-label="Tutup dialog akun">
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
       </button>
     </div>
 
     <div class="flex-1 space-y-4 overflow-y-auto p-5">
-      <!-- Switch Masuk vs Daftar -->
       <div class="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1" role="group" aria-label="Pilih mode autentikasi">
-        <button type="button" id="auth-mode-login" aria-pressed="true" class="min-h-[40px] rounded-lg bg-white text-xs font-bold text-slate-900 shadow-sm">
-          Masuk
-        </button>
-        <button type="button" id="auth-mode-register" aria-pressed="false" class="min-h-[40px] rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900">
-          Daftar Baru
-        </button>
+        <button type="button" id="auth-mode-login" aria-pressed="true" class="min-h-[40px] rounded-lg bg-white text-xs font-extrabold text-[#e11d2e] shadow-sm">Masuk</button>
+        <button type="button" id="auth-mode-register" aria-pressed="false" class="min-h-[40px] rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900">Daftar Baru</button>
       </div>
 
-      <button
-        type="button"
-        id="auth-google-btn"
-        class="inline-flex min-h-[46px] w-full items-center justify-center gap-2.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 shadow-sm hover:bg-slate-50 transition"
-      >
+      <button type="button" id="auth-google-btn" class="inline-flex min-h-[46px] w-full items-center justify-center gap-2.5 rounded-full border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 shadow-sm transition hover:bg-slate-50">
         <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24">
           <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 3.3 14.7 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/>
         </svg>
@@ -1231,85 +1453,27 @@
 
       <form id="auth-form" class="space-y-3.5" novalidate>
         <div id="auth-name-wrap" hidden>
-          <label for="auth-name" class="mb-1 block text-xs font-bold text-slate-700">
-            Nama Lengkap <span aria-hidden="true" class="text-red-600">*</span>
-          </label>
-          <input
-            type="text"
-            id="auth-name"
-            name="name"
-            minlength="2"
-            maxlength="100"
-            autocomplete="name"
-            data-error="auth-name-err"
-            placeholder="Nama lengkap Anda"
-            class="baypall-input w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-          >
-          <div id="auth-name-err" class="error-msg">
-            <span role="img" aria-label="Error">!</span> Masukkan nama lengkap minimal 2 karakter.
-          </div>
+          <label for="auth-name" class="mb-1 block text-xs font-bold text-slate-700">Nama Lengkap <span class="text-red-600">*</span></label>
+          <input type="text" id="auth-name" name="name" minlength="2" maxlength="100" autocomplete="name" data-error="auth-name-err" placeholder="Nama lengkap Anda" class="baypall-input w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm">
+          <div id="auth-name-err" class="error-msg"><span>!</span> Nama minimal 2 karakter.</div>
         </div>
-
         <div>
-          <label for="auth-email" class="mb-1 block text-xs font-bold text-slate-700">
-            Alamat Email <span aria-hidden="true" class="text-red-600">*</span>
-          </label>
-          <input
-            type="email"
-            id="auth-email"
-            name="email"
-            required
-            autocomplete="username"
-            autocorrect="off"
-            autocapitalize="none"
-            spellcheck="false"
-            data-error="auth-email-err"
-            placeholder="nama@email.com"
-            class="baypall-input w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-          >
-          <div id="auth-email-err" class="error-msg">
-            <span role="img" aria-label="Error">!</span> Masukkan format email yang valid (mis. nama@email.com).
-          </div>
+          <label for="auth-email" class="mb-1 block text-xs font-bold text-slate-700">Alamat Email <span class="text-red-600">*</span></label>
+          <input type="email" id="auth-email" name="email" required autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" data-error="auth-email-err" placeholder="nama@email.com" class="baypall-input w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm">
+          <div id="auth-email-err" class="error-msg"><span>!</span> Format email tidak valid.</div>
         </div>
-
         <div>
           <div class="mb-1 flex items-center justify-between">
-            <label for="auth-password" class="block text-xs font-bold text-slate-700">
-              Kata Sandi <span aria-hidden="true" class="text-red-600">*</span>
-            </label>
-            <button type="button" id="auth-toggle-pwd-btn" aria-pressed="false" aria-label="Tampilkan kata sandi" class="text-xs font-semibold text-teal-700 hover:underline">
-              Tampilkan
-            </button>
+            <label for="auth-password" class="block text-xs font-bold text-slate-700">Kata Sandi <span class="text-red-600">*</span></label>
+            <button type="button" id="auth-toggle-pwd-btn" aria-pressed="false" class="text-xs font-bold text-[#e11d2e] hover:underline">Tampilkan</button>
           </div>
-          <span id="auth-pwd-hint" class="mb-1 block text-[11px] text-slate-500">Minimal 6 karakter.</span>
-          <input
-            type="password"
-            id="auth-password"
-            name="password"
-            required
-            minlength="6"
-            autocomplete="current-password"
-            aria-describedby="auth-pwd-hint"
-            data-error="auth-pwd-err"
-            placeholder="••••••"
-            class="baypall-input w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-          >
-          <div id="auth-pwd-err" class="error-msg">
-            <span role="img" aria-label="Error">!</span> Kata sandi minimal 6 karakter.
-          </div>
+          <input type="password" id="auth-password" name="password" required minlength="6" autocomplete="current-password" data-error="auth-pwd-err" placeholder="Minimal 6 karakter" class="baypall-input w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm">
+          <div id="auth-pwd-err" class="error-msg"><span>!</span> Kata sandi minimal 6 karakter.</div>
         </div>
-
         <div class="flex items-center justify-end">
-          <button type="button" id="auth-forgot-btn" class="text-xs font-semibold text-teal-700 hover:underline">
-            Lupa kata sandi?
-          </button>
+          <button type="button" id="auth-forgot-btn" class="text-xs font-bold text-[#e11d2e] hover:underline">Lupa kata sandi?</button>
         </div>
-
-        <button
-          type="submit"
-          id="auth-submit-btn"
-          class="min-h-[48px] w-full rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-teal-800 transition"
-        >
+        <button type="submit" id="auth-submit-btn" class="btn-bay-red min-h-[48px] w-full rounded-full px-4 py-2.5 text-sm font-extrabold">
           Masuk Sekarang
         </button>
       </form>
@@ -1317,114 +1481,70 @@
   </dialog>
 
   <!-- =====================================================================
-       NATIVE <dialog> 5: KONFIRMASI HAPUS PRODUK
+       DIALOG 6: NOTIFIKASI
+       ===================================================================== -->
+  <dialog id="dialog-notifications" closedby="any" aria-labelledby="dialog-notif-title">
+    <div class="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
+      <h2 id="dialog-notif-title" class="text-base font-extrabold text-slate-900">Notifikasi</h2>
+      <div class="flex items-center gap-2">
+        <button type="button" id="mark-notif-read-btn" class="text-xs font-bold text-[#e11d2e] hover:underline">Tandai dibaca</button>
+        <button type="button" data-close-dialog="dialog-notifications" class="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100" aria-label="Tutup notifikasi">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="notifications-list" class="flex-1 space-y-2.5 overflow-y-auto p-5"></div>
+  </dialog>
+
+  <!-- =====================================================================
+       DIALOG 7: KONFIRMASI HAPUS PRODUK
        ===================================================================== -->
   <dialog id="dialog-confirm-delete" closedby="any" aria-labelledby="confirm-delete-title">
     <div class="p-5 sm:p-6">
-      <h1 id="confirm-delete-title" class="text-base font-extrabold text-slate-900">Hapus Produk Ini?</h1>
-      <p id="confirm-delete-desc" class="mt-2 text-sm text-slate-600">
-        Produk yang dihapus tidak dapat dikembalikan dan akan langsung hilang dari katalog pelanggan.
-      </p>
+      <h2 id="confirm-delete-title" class="text-base font-extrabold text-slate-900">Hapus Produk Ini?</h2>
+      <p id="confirm-delete-desc" class="mt-2 text-sm text-slate-600">Produk yang dihapus akan langsung hilang dari katalog dan Firebase.</p>
       <div class="mt-5 flex justify-end gap-2.5">
-        <button
-          type="button"
-          data-close-dialog="dialog-confirm-delete"
-          autofocus
-          class="min-h-[44px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50"
-        >
-          Batal
-        </button>
-        <button
-          type="button"
-          id="confirm-delete-yes-btn"
-          class="min-h-[44px] rounded-xl bg-rose-600 px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-rose-700"
-        >
-          Ya, Hapus Produk
-        </button>
+        <button type="button" data-close-dialog="dialog-confirm-delete" autofocus class="min-h-[44px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50">Batal</button>
+        <button type="button" id="confirm-delete-yes-btn" class="min-h-[44px] rounded-xl bg-rose-600 px-4 py-2 text-sm font-extrabold text-white shadow-sm hover:bg-rose-700">Ya, Hapus</button>
       </div>
     </div>
   </dialog>
 
   <!-- =====================================================================
-       NATIVE <dialog> 6: EDIT PRODUK ADMIN
+       DIALOG 8: EDIT PRODUK ADMIN (With Live Image Preview)
        ===================================================================== -->
   <dialog id="dialog-edit-product" closedby="any" aria-labelledby="edit-product-title">
     <div class="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
-      <h1 id="edit-product-title" class="text-base font-extrabold text-slate-900">Edit Produk</h1>
-      <button
-        type="button"
-        data-close-dialog="dialog-edit-product"
-        class="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-900"
-        aria-label="Tutup form edit produk"
-      >
-        <svg aria-hidden="true" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-        </svg>
+      <h2 id="edit-product-title" class="text-base font-extrabold text-slate-900">Edit Produk</h2>
+      <button type="button" data-close-dialog="dialog-edit-product" class="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100" aria-label="Tutup edit produk">
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
       </button>
     </div>
 
     <form id="edit-product-form" class="flex-1 space-y-3.5 overflow-y-auto p-5" novalidate>
       <input type="hidden" id="edit-prod-id" name="id">
 
+      <div class="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+        <img id="edit-prod-preview-img" src="./assets/logo.png" alt="Preview" class="h-14 w-14 shrink-0 rounded-xl bg-white object-cover border border-slate-200">
+        <p class="text-xs text-slate-600">Pratinjau gambar produk. Perubahan disimpan atomik ke Firebase RTDB dan otomatis menyinkron semua pengguna.</p>
+      </div>
+
       <div>
-        <label for="edit-prod-name" class="mb-1 block text-xs font-bold text-slate-700">
-          Nama Produk <span aria-hidden="true" class="text-red-600">*</span>
-        </label>
-        <input
-          type="text"
-          id="edit-prod-name"
-          name="n"
-          required
-          minlength="2"
-          maxlength="120"
-          data-error="edit-prod-name-err"
-          class="baypall-input w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-        >
-        <div id="edit-prod-name-err" class="error-msg">
-          <span role="img" aria-label="Error">!</span> Nama produk minimal 2 karakter.
-        </div>
+        <label for="edit-prod-name" class="mb-1 block text-xs font-bold text-slate-700">Nama Produk <span class="text-red-600">*</span></label>
+        <input type="text" id="edit-prod-name" name="n" required minlength="2" maxlength="120" data-error="edit-prod-name-err" class="baypall-input w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+        <div id="edit-prod-name-err" class="error-msg"><span>!</span> Nama minimal 2 karakter.</div>
       </div>
 
       <div class="grid grid-cols-2 gap-3">
         <div>
-          <label for="edit-prod-price" class="mb-1 block text-xs font-bold text-slate-700">
-            Harga (IDR) <span aria-hidden="true" class="text-red-600">*</span>
-          </label>
-          <input
-            type="number"
-            id="edit-prod-price"
-            name="p"
-            required
-            min="100"
-            max="1000000000"
-            step="1"
-            inputmode="numeric"
-            data-error="edit-prod-price-err"
-            class="baypall-input w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-          >
-          <div id="edit-prod-price-err" class="error-msg">
-            <span role="img" aria-label="Error">!</span> Masukkan harga valid (100–1.000.000.000).
-          </div>
+          <label for="edit-prod-price" class="mb-1 block text-xs font-bold text-slate-700">Harga (IDR) <span class="text-red-600">*</span></label>
+          <input type="number" id="edit-prod-price" name="p" required min="100" max="1000000000" step="1" inputmode="numeric" data-error="edit-prod-price-err" class="baypall-input w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+          <div id="edit-prod-price-err" class="error-msg"><span>!</span> Harga 100–1.000.000.000.</div>
         </div>
-
         <div>
-          <label for="edit-prod-stock" class="mb-1 block text-xs font-bold text-slate-700">
-            Stok <span aria-hidden="true" class="text-red-600">*</span>
-          </label>
-          <input
-            type="number"
-            id="edit-prod-stock"
-            name="stock"
-            required
-            min="0"
-            max="999999"
-            inputmode="numeric"
-            data-error="edit-prod-stock-err"
-            class="baypall-input w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-          >
-          <div id="edit-prod-stock-err" class="error-msg">
-            <span role="img" aria-label="Error">!</span> Stok minimal 0 (maks. 999.999).
-          </div>
+          <label for="edit-prod-stock" class="mb-1 block text-xs font-bold text-slate-700">Stok <span class="text-red-600">*</span></label>
+          <input type="number" id="edit-prod-stock" name="stock" required min="0" max="999999" inputmode="numeric" data-error="edit-prod-stock-err" class="baypall-input w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+          <div id="edit-prod-stock-err" class="error-msg"><span>!</span> Stok 0–999.999.</div>
         </div>
       </div>
 
@@ -1436,48 +1556,19 @@
             <option value="global">Luar Negeri</option>
           </select>
         </div>
-
         <div>
-          <label for="edit-prod-country" class="mb-1 block text-xs font-bold text-slate-700">
-            Negara Asal <span aria-hidden="true" class="text-red-600">*</span>
-          </label>
-          <input
-            type="text"
-            id="edit-prod-country"
-            name="c"
-            required
-            minlength="2"
-            maxlength="48"
-            data-error="edit-prod-country-err"
-            class="baypall-input w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-          >
-          <div id="edit-prod-country-err" class="error-msg">
-            <span role="img" aria-label="Error">!</span> Negara asal wajib diisi.
-          </div>
+          <label for="edit-prod-country" class="mb-1 block text-xs font-bold text-slate-700">Negara Asal <span class="text-red-600">*</span></label>
+          <input type="text" id="edit-prod-country" name="c" required minlength="2" maxlength="48" data-error="edit-prod-country-err" class="baypall-input w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+          <div id="edit-prod-country-err" class="error-msg"><span>!</span> Negara asal wajib diisi.</div>
         </div>
       </div>
 
       <div class="grid grid-cols-2 gap-3">
         <div>
-          <label for="edit-prod-category" class="mb-1 block text-xs font-bold text-slate-700">
-            Kategori <span aria-hidden="true" class="text-red-600">*</span>
-          </label>
-          <input
-            type="text"
-            id="edit-prod-category"
-            name="cat"
-            list="category-suggestions"
-            required
-            minlength="2"
-            maxlength="40"
-            data-error="edit-prod-cat-err"
-            class="baypall-input w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-          >
-          <div id="edit-prod-cat-err" class="error-msg">
-            <span role="img" aria-label="Error">!</span> Kategori wajib diisi.
-          </div>
+          <label for="edit-prod-category" class="mb-1 block text-xs font-bold text-slate-700">Kategori <span class="text-red-600">*</span></label>
+          <input type="text" id="edit-prod-category" name="cat" list="category-suggestions" required minlength="2" maxlength="40" data-error="edit-prod-cat-err" class="baypall-input w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+          <div id="edit-prod-cat-err" class="error-msg"><span>!</span> Kategori wajib diisi.</div>
         </div>
-
         <div>
           <label for="edit-prod-etd" class="mb-1 block text-xs font-bold text-slate-700">Estimasi Kirim</label>
           <input type="text" id="edit-prod-etd" name="etd" maxlength="32" class="baypall-input w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
@@ -1485,24 +1576,9 @@
       </div>
 
       <div>
-        <label for="edit-prod-img" class="mb-1 block text-xs font-bold text-slate-700">
-          URL Gambar Eksternal <span aria-hidden="true" class="text-red-600">*</span>
-        </label>
-        <input
-          type="url"
-          id="edit-prod-img"
-          name="img"
-          required
-          maxlength="1500"
-          data-error="edit-prod-img-err"
-          autocorrect="off"
-          autocapitalize="none"
-          spellcheck="false"
-          class="baypall-input w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-        >
-        <div id="edit-prod-img-err" class="error-msg">
-          <span role="img" aria-label="Error">!</span> Masukkan URL gambar https:// yang valid.
-        </div>
+        <label for="edit-prod-img" class="mb-1 block text-xs font-bold text-slate-700">URL Gambar Eksternal <span class="text-red-600">*</span></label>
+        <input type="url" id="edit-prod-img" name="img" required maxlength="1500" data-error="edit-prod-img-err" autocorrect="off" autocapitalize="none" spellcheck="false" class="baypall-input w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+        <div id="edit-prod-img-err" class="error-msg"><span>!</span> Masukkan URL gambar https:// yang valid.</div>
       </div>
 
       <div>
@@ -1511,43 +1587,19 @@
       </div>
 
       <div>
-        <label for="edit-prod-desc" class="mb-1 block text-xs font-bold text-slate-700">
-          Deskripsi Produk <span aria-hidden="true" class="text-red-600">*</span>
-        </label>
-        <textarea
-          id="edit-prod-desc"
-          name="desc"
-          rows="3"
-          required
-          maxlength="2000"
-          data-error="edit-prod-desc-err"
-          class="baypall-input w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-        ></textarea>
-        <div id="edit-prod-desc-err" class="error-msg">
-          <span role="img" aria-label="Error">!</span> Deskripsi produk wajib diisi.
-        </div>
+        <label for="edit-prod-desc" class="mb-1 block text-xs font-bold text-slate-700">Deskripsi Produk <span class="text-red-600">*</span></label>
+        <textarea id="edit-prod-desc" name="desc" rows="3" required maxlength="2000" data-error="edit-prod-desc-err" class="baypall-input w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
+        <div id="edit-prod-desc-err" class="error-msg"><span>!</span> Deskripsi produk wajib diisi.</div>
       </div>
 
       <div class="flex gap-2.5 pt-2">
-        <button
-          type="button"
-          data-close-dialog="dialog-edit-product"
-          class="min-h-[46px] flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50"
-        >
-          Batal
-        </button>
-        <button
-          type="submit"
-          id="edit-prod-submit-btn"
-          class="min-h-[46px] flex-[2] rounded-xl bg-teal-700 px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-teal-800"
-        >
-          Simpan Perubahan
-        </button>
+        <button type="button" data-close-dialog="dialog-edit-product" class="min-h-[46px] flex-1 rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50">Batal</button>
+        <button type="submit" id="edit-prod-submit-btn" class="btn-bay-red min-h-[46px] flex-[2] rounded-full px-4 py-2 text-sm font-extrabold">Simpan Perubahan</button>
       </div>
     </form>
   </dialog>
 
-  <!-- Toast Notification & Polite Screen Reader Announcer -->
+  <!-- Toast Notification & Screen Reader Announcer -->
   <div id="toast-container" class="toast-banner" aria-live="polite" aria-atomic="true"></div>
   <div id="sr-announcer" class="visually-hidden" aria-live="polite"></div>
 

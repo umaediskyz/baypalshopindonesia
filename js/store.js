@@ -8,6 +8,9 @@ const DEMO_PRODUCTS_KEY = 'baypall_demo_products_v1';
 const DEMO_DETAILS_KEY = 'baypall_demo_details_v1';
 const DEMO_ORDERS_KEY = 'baypall_demo_orders_v1';
 const USER_PROFILE_PREFIX = 'baypall_user_profile_v1_';
+const WISHLIST_KEY = 'bayshop_wishlist_v1';
+const PREF_PAY_KEY = 'bayshop_pref_payment_v1';
+const READ_NOTIF_KEY = 'bayshop_read_notif_v1';
 
 /**
  * 14 produk contoh (campuran Lokal & Luar Negeri) untuk Demo Mode
@@ -265,7 +268,11 @@ function writeJSON(storage, key, value) {
    ========================================================================== */
 export function getCart() {
   const data = readJSON(localStorage, CART_KEY, []);
-  return Array.isArray(data) ? data : [];
+  if (!Array.isArray(data)) return [];
+  return data.map((item) => ({
+    ...item,
+    selected: item.selected !== false
+  }));
 }
 
 export function saveCart(items) {
@@ -278,6 +285,7 @@ export function addToCart(product, qty = 1) {
   const existing = cart.find((item) => item.id === product.id);
   if (existing) {
     existing.qty = Math.min(99, existing.qty + safeQty);
+    existing.selected = true;
   } else {
     cart.push({
       id: product.id,
@@ -287,7 +295,8 @@ export function addToCart(product, qty = 1) {
       c: product.c || (product.o === 'global' ? 'Luar Negeri' : 'Indonesia'),
       img: product.img,
       etd: product.etd || (product.o === 'global' ? '7–14 hari' : '2–4 hari'),
-      qty: safeQty
+      qty: safeQty,
+      selected: true
     });
   }
   saveCart(cart);
@@ -298,6 +307,30 @@ export function updateCartItemQty(productId, delta) {
   const cart = getCart()
     .map((item) => (item.id === productId ? { ...item, qty: item.qty + delta } : item))
     .filter((item) => item.qty > 0);
+  saveCart(cart);
+  return cart;
+}
+
+export function toggleCartItemSelected(productId) {
+  const cart = getCart().map((item) =>
+    item.id === productId ? { ...item, selected: item.selected === false } : item
+  );
+  saveCart(cart);
+  return cart;
+}
+
+export function setAllCartSelected(selected) {
+  const cart = getCart().map((item) => ({ ...item, selected: Boolean(selected) }));
+  saveCart(cart);
+  return cart;
+}
+
+export function getSelectedCartItems(cart = getCart()) {
+  return cart.filter((item) => item.selected !== false);
+}
+
+export function removeSelectedCartItems() {
+  const cart = getCart().filter((item) => item.selected === false);
   saveCart(cart);
   return cart;
 }
@@ -316,15 +349,83 @@ export function clearCart() {
 export function getCartSummary(cart = getCart()) {
   return cart.reduce(
     (acc, item) => {
-      const lineTotal = (Number(item.p) || 0) * (Number(item.qty) || 0);
-      acc.totalItems += Number(item.qty) || 0;
+      const qty = Number(item.qty) || 0;
+      const lineTotal = (Number(item.p) || 0) * qty;
+      acc.totalItems += qty;
       acc.totalPrice += lineTotal;
       if (item.o === 'global') acc.hasGlobal = true;
       else acc.hasLokal = true;
+      if (item.selected !== false) {
+        acc.selectedCount += 1;
+        acc.selectedQty += qty;
+        acc.selectedPrice += lineTotal;
+        if (item.o === 'global') acc.selectedHasGlobal = true;
+        else acc.selectedHasLokal = true;
+      }
       return acc;
     },
-    { totalItems: 0, totalPrice: 0, hasLokal: false, hasGlobal: false }
+    {
+      totalItems: 0,
+      totalPrice: 0,
+      hasLokal: false,
+      hasGlobal: false,
+      selectedCount: 0,
+      selectedQty: 0,
+      selectedPrice: 0,
+      selectedHasLokal: false,
+      selectedHasGlobal: false
+    }
   );
+}
+
+/* ==========================================================================
+   Wishlist (100% localStorage — 0 Kuota Firebase)
+   ========================================================================== */
+export function getWishlistIds() {
+  const ids = readJSON(localStorage, WISHLIST_KEY, []);
+  return Array.isArray(ids) ? ids : [];
+}
+
+export function isInWishlist(productId) {
+  return getWishlistIds().includes(productId);
+}
+
+export function toggleWishlistId(productId) {
+  const current = getWishlistIds();
+  const exists = current.includes(productId);
+  const next = exists ? current.filter((id) => id !== productId) : [productId, ...current].slice(0, 100);
+  writeJSON(localStorage, WISHLIST_KEY, next);
+  return { added: !exists, ids: next };
+}
+
+/* ==========================================================================
+   Preferensi Pembayaran & Notifikasi Lokal
+   ========================================================================== */
+export function getPreferredPayment() {
+  try {
+    return localStorage.getItem(PREF_PAY_KEY) || 'QRIS / E-Wallet';
+  } catch {
+    return 'QRIS / E-Wallet';
+  }
+}
+
+export function setPreferredPayment(method) {
+  try {
+    localStorage.setItem(PREF_PAY_KEY, String(method || 'QRIS / E-Wallet'));
+  } catch {
+    // ignore
+  }
+}
+
+export function getReadNotificationIds() {
+  const ids = readJSON(localStorage, READ_NOTIF_KEY, []);
+  return Array.isArray(ids) ? ids : [];
+}
+
+export function markNotificationsRead(ids) {
+  const merged = [...new Set([...getReadNotificationIds(), ...ids])].slice(-80);
+  writeJSON(localStorage, READ_NOTIF_KEY, merged);
+  return merged;
 }
 
 /* ==========================================================================

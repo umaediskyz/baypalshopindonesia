@@ -1,4 +1,4 @@
-const CACHE_NAME = 'baypall-shell-v8';
+const CACHE_NAME = 'baypall-shell-v9';
 const APP_SHELL = [
   './',
   './index.html',
@@ -9,7 +9,10 @@ const APP_SHELL = [
   './js/firebase-service.js',
   './js/store.js',
   './js/ui.js',
-  './assets/logo.png'
+  './assets/logo.png',
+  './assets/hero-sale.jpg',
+  './assets/hero-lifestyle.jpg',
+  './assets/hero-global.jpg'
 ];
 
 self.addEventListener('install', (event) => {

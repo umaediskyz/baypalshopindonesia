@@ -1,5 +1,7 @@
+import { firebaseConfig } from '../firebase-config.js';
 import {
   checkUserAdminAccess,
+  clearDetailCache,
   fetchCatalogPage,
   fetchMyAccountOrders,
   fetchProductDetail,
@@ -27,33 +29,55 @@ import {
 } from './firebase-service.js';
 import {
   addToCart,
-  clearCart,
+  clearCachedCatalog,
   filterAndSortProducts,
   getCart,
   getCartSummary,
   getCatalogCacheAgeLabel,
   getMyOrderIds,
+  getPreferredPayment,
+  getReadNotificationIds,
+  getSelectedCartItems,
+  getWishlistIds,
+  isInWishlist,
+  markNotificationsRead,
   removeFromCart,
+  removeSelectedCartItems,
   saveMyOrderId,
+  setAllCartSelected,
+  setPreferredPayment,
+  toggleCartItemSelected,
+  toggleWishlistId,
   updateCartItemQty
 } from './store.js';
 import {
   announceSR,
+  formatDateTime,
+  formatRupiah,
   initDialogSystem,
   initFormValidationSync,
   renderAccountOrdersList,
   renderAccountView,
+  renderAdminDashboard,
   renderAdminOrders,
   renderAdminProducts,
+  renderAdminSystemStats,
   renderCartModal,
+  renderCategoriesView,
   renderCategoryPills,
   renderCheckoutSummary,
+  renderFlashSaleGrid,
   renderHeaderAccountState,
+  renderHomeQuickCategories,
+  renderNotificationsModal,
+  renderOrderSuccessModal,
   renderProductDetailContent,
   renderProductDetailLoading,
   renderProductGrid,
   renderRecentOrderPills,
   renderTrackedOrder,
+  renderWishlistGrid,
+  safeImageUrl,
   setAdminNavVisibility,
   showToast,
   validateFormAndFocusFirst
@@ -61,27 +85,34 @@ import {
 
 const state = {
   activeTab: 'catalog',
-  adminSubPage: 'add',
+  activeAccountTab: 'orders',
+  adminSubPage: 'dashboard',
   products: [],
   lastKey: null,
   hasMore: false,
   origin: 'all',
   category: 'Semua',
+  catViewCategory: 'Semua',
+  catViewQuery: '',
   queryText: '',
   sort: 'default',
   adminProductQuery: '',
   adminProductOrigin: 'all',
+  adminProductSort: 'default',
   adminOrderStatusFilter: 'all',
+  adminOrderQuery: '',
   adminOrdersCache: [],
   pendingDeleteProduct: null,
+  lastCreatedOrder: null,
   activeOrderId: null,
   currentUser: null,
   userProfile: null,
   isAdmin: false,
-  authMode: 'login'
+  authMode: 'login',
+  heroSlide: 0
 };
 
-// Handle unsubscribe listener real-time (onValue) agar selalu dimatikan saat halaman/tab ditinggalkan
+// Handle unsubscribe listener real-time (onValue) & race-condition tokens
 let adminOrdersUnsub = null;
 let singleOrderUnsub = null;
 let catalogVersionUnsub = null;
@@ -90,6 +121,8 @@ let singleOrderSubToken = 0;
 let catalogVersionSubToken = 0;
 let authChangeToken = 0;
 let catalogRefreshInFlight = false;
+let heroTimer = null;
+let flashTimer = null;
 
 function stopRealtimeListeners({ includeCatalog = false } = {}) {
   adminOrdersSubToken += 1;
@@ -126,9 +159,7 @@ async function startCatalogVersionListener() {
           loadCatalog({ forceRefresh: true });
         }
       },
-      () => {
-        // Jangan ganggu pengguna jika listener versi ringan sementara terputus
-      }
+      () => {}
     );
     if (token !== catalogVersionSubToken) {
       if (typeof unsub === 'function') unsub();
@@ -136,7 +167,7 @@ async function startCatalogVersionListener() {
     }
     catalogVersionUnsub = unsub;
   } catch {
-    // Abaikan jika gagal menyambungkan listener versi saat offline
+    // Abaikan jika offline saat menghubungkan listener versi ringan
   }
 }
 
@@ -145,20 +176,22 @@ function updateListenerBadge(elementId, active) {
   if (!badge) return;
   const dot = badge.querySelector('span');
   if (active) {
-    badge.className =
-      'inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-900 shadow-sm';
+    badge.className = badge.className.includes('w-full')
+      ? 'inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-100 px-3 py-2 text-[11px] font-extrabold text-emerald-900'
+      : 'inline-flex items-center gap-1.5 self-start rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-900 shadow-sm';
     if (dot) dot.className = 'h-2 w-2 rounded-full bg-emerald-500 animate-pulse';
     badge.lastChild.textContent = 'Listener onValue aktif';
   } else {
-    badge.className =
-      'inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600';
+    badge.className = badge.className.includes('w-full')
+      ? 'inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-slate-100 px-3 py-2 text-[11px] font-bold text-slate-600'
+      : 'inline-flex items-center gap-1.5 self-start rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600';
     if (dot) dot.className = 'h-2 w-2 rounded-full bg-slate-400';
     badge.lastChild.textContent = 'Listener nonaktif';
   }
 }
 
 /* ==========================================================================
-   Splash Screen (1x per sesi via sessionStorage)
+   Splash Screen, Hero Carousel & Flash Sale Countdown
    ========================================================================== */
 function runSplashScreen() {
   const root = document.documentElement;
@@ -172,8 +205,8 @@ function runSplashScreen() {
   }
 
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const visibleDuration = prefersReduced ? 350 : 1250;
-  const fadeDuration = prefersReduced ? 200 : 560;
+  const visibleDuration = prefersReduced ? 350 : 1200;
+  const fadeDuration = prefersReduced ? 200 : 540;
 
   setTimeout(() => {
     splash.classList.add('is-leaving');
@@ -183,28 +216,111 @@ function runSplashScreen() {
   }, visibleDuration);
 }
 
+function setHeroSlide(index) {
+  const slides = document.querySelectorAll('[data-hero-slide]');
+  const dots = document.querySelectorAll('[data-hero-dot]');
+  if (!slides.length) return;
+  const total = slides.length;
+  state.heroSlide = ((index % total) + total) % total;
+
+  slides.forEach((s, i) => s.classList.toggle('is-active', i === state.heroSlide));
+  dots.forEach((d, i) => d.classList.toggle('is-active', i === state.heroSlide));
+}
+
+function initHeroCarousel() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  clearInterval(heroTimer);
+  heroTimer = setInterval(() => {
+    if (state.activeTab === 'catalog' && document.visibilityState === 'visible') {
+      setHeroSlide(state.heroSlide + 1);
+    }
+  }, 5200);
+}
+
+function initFlashSaleTimer() {
+  const hhEl = document.getElementById('flash-hh');
+  const mmEl = document.getElementById('flash-mm');
+  const ssEl = document.getElementById('flash-ss');
+  if (!hhEl || !mmEl || !ssEl) return;
+
+  const updateClock = () => {
+    const now = new Date();
+    const end = new Date(now);
+    // Hitung mundur menuju blok 6 jam berikutnya agar selalu terlihat segar
+    const nextBlockHour = (Math.floor(now.getHours() / 6) + 1) * 6;
+    end.setHours(nextBlockHour, 0, 0, 0);
+    const diffSec = Math.max(0, Math.floor((end.getTime() - now.getTime()) / 1000));
+    const h = Math.floor(diffSec / 3600);
+    const m = Math.floor((diffSec % 3600) / 60);
+    const s = diffSec % 60;
+    hhEl.textContent = String(h).padStart(2, '0');
+    mmEl.textContent = String(m).padStart(2, '0');
+    ssEl.textContent = String(s).padStart(2, '0');
+  };
+
+  updateClock();
+  clearInterval(flashTimer);
+  flashTimer = setInterval(updateClock, 1000);
+}
+
 /* ==========================================================================
-   Navigasi Tab & Manajemen Listener Real-time
+   Notifikasi Lokal (Promo + Pesanan Terakhir)
+   ========================================================================== */
+function buildNotificationsList() {
+  const list = [
+    {
+      id: 'promo-bigsale-2026',
+      title: '🔥 BIG SALE Diskon Hingga 70%',
+      body: 'Cek penawaran Flash Sale hari ini untuk produk elektronik, fashion, dan kuliner pilihan.',
+      time: 'Hari ini'
+    }
+  ];
+
+  const recentIds = getMyOrderIds();
+  if (recentIds[0]) {
+    list.unshift({
+      id: `order-${recentIds[0]}`,
+      title: '📦 Pesanan Aktif Terdeteksi',
+      body: `Pantau status real-time pesanan ${recentIds[0]} kapan saja di tab Pesanan.`,
+      time: 'Terbaru'
+    });
+  }
+
+  return list;
+}
+
+function refreshNotificationsBadge() {
+  const notifs = buildNotificationsList();
+  renderNotificationsModal(notifs, getReadNotificationIds());
+}
+
+/* ==========================================================================
+   Navigasi Tab Utama & Sub-Halaman Akun
    ========================================================================== */
 async function switchTab(tabName) {
-  if (!['catalog', 'orders', 'account', 'admin'].includes(tabName)) return;
+  if (!['catalog', 'categories', 'orders', 'account', 'admin'].includes(tabName)) return;
   if (tabName === 'admin' && !state.isAdmin) return;
   state.activeTab = tabName;
 
-  // Matikan semua onValue listener pesanan sebelumnya saat pindah view
   stopRealtimeListeners();
 
   document.getElementById('view-catalog').hidden = tabName !== 'catalog';
+  document.getElementById('view-categories').hidden = tabName !== 'categories';
   document.getElementById('view-orders').hidden = tabName !== 'orders';
   document.getElementById('view-account').hidden = tabName !== 'account';
   document.getElementById('view-admin').hidden = tabName !== 'admin';
 
-  // Update desktop & mobile nav state
   for (const btn of document.querySelectorAll('.nav-tab-btn')) {
     const active = btn.dataset.navTab === tabName;
-    btn.className = active
-      ? 'nav-tab-btn rounded-xl px-4 py-2 text-sm font-semibold text-teal-800 bg-teal-50 transition'
-      : 'nav-tab-btn rounded-xl px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 transition';
+    if (btn.id === 'nav-admin-desktop') {
+      btn.className = active
+        ? 'nav-tab-btn inline-flex items-center gap-1.5 rounded-xl bg-rose-50 px-3.5 py-2 text-sm font-extrabold text-[#e11d2e] transition'
+        : 'nav-tab-btn inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-bold text-slate-700 hover:bg-rose-50 hover:text-[#e11d2e] transition';
+    } else {
+      btn.className = active
+        ? 'nav-tab-btn rounded-xl bg-rose-50 px-3.5 py-2 text-sm font-bold text-[#e11d2e] transition'
+        : 'nav-tab-btn rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 transition';
+    }
     if (active) btn.setAttribute('aria-current', 'page');
     else btn.removeAttribute('aria-current');
   }
@@ -212,14 +328,18 @@ async function switchTab(tabName) {
   for (const btn of document.querySelectorAll('.mobile-nav-btn')) {
     const active = btn.dataset.navTab === tabName;
     btn.className = active
-      ? 'mobile-nav-btn flex w-full flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-bold text-teal-700'
-      : 'mobile-nav-btn flex w-full flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold text-slate-600';
+      ? 'mobile-nav-btn flex w-full flex-col items-center gap-0.5 rounded-xl py-1.5 text-[10px] font-bold text-[#e11d2e]'
+      : 'mobile-nav-btn flex w-full flex-col items-center gap-0.5 rounded-xl py-1.5 text-[10px] font-semibold text-slate-500';
     if (active) btn.setAttribute('aria-current', 'page');
     else btn.removeAttribute('aria-current');
   }
 
-  if (tabName === 'admin') {
-    await switchAdminSubPage(state.adminSubPage || 'add');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  if (tabName === 'categories') {
+    refreshCategoriesView();
+  } else if (tabName === 'admin') {
+    await switchAdminSubPage(state.adminSubPage || 'dashboard');
   } else if (tabName === 'orders') {
     const recent = getMyOrderIds();
     const targetId = state.activeOrderId || recent[0] || null;
@@ -231,10 +351,42 @@ async function switchTab(tabName) {
       renderTrackedOrder(null, null);
     }
   } else if (tabName === 'account') {
-    renderAccountView(state.currentUser, state.userProfile);
+    renderAccountView(state.currentUser, state.userProfile, state.isAdmin);
+    refreshWishlistUI();
+    syncPreferredPaymentRadios();
     if (state.currentUser) {
       await loadMyAccountOrders();
     }
+  }
+}
+
+function switchAccountTab(subTab) {
+  if (!['orders', 'address', 'wishlist', 'payment'].includes(subTab)) return;
+  state.activeAccountTab = subTab;
+
+  for (const panelId of ['orders', 'address', 'wishlist', 'payment']) {
+    const panel = document.getElementById(`account-panel-${panelId}`);
+    if (panel) panel.hidden = panelId !== subTab;
+  }
+
+  for (const btn of document.querySelectorAll('.account-menu-btn')) {
+    const active = btn.dataset.accountTab === subTab;
+    btn.className = active
+      ? 'account-menu-btn flex items-center justify-between rounded-2xl border border-[#e11d2e] bg-rose-50 p-3.5 text-left text-xs font-extrabold text-[#e11d2e] shadow-sm transition'
+      : 'account-menu-btn flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-3.5 text-left text-xs font-bold text-slate-800 shadow-sm transition hover:border-rose-200';
+  }
+
+  if (subTab === 'wishlist') refreshWishlistUI();
+  if (subTab === 'payment') syncPreferredPaymentRadios();
+}
+
+function syncPreferredPaymentRadios() {
+  const pref = getPreferredPayment();
+  for (const radio of document.querySelectorAll('input[name="prefPay"]')) {
+    radio.checked = radio.value === pref;
+  }
+  for (const radio of document.querySelectorAll('#checkout-form input[name="pay"]')) {
+    radio.checked = radio.value === pref;
   }
 }
 
@@ -287,7 +439,7 @@ async function startTrackingOrder(orderId) {
 }
 
 /* ==========================================================================
-   Katalog, Filter Client-Side, & Pagination
+   Katalog, Kategori, Wishlist & Pagination
    ========================================================================== */
 async function loadCatalog({ cursorKey = null, forceRefresh = false } = {}) {
   const isInitialOrRefresh = !cursorKey;
@@ -304,9 +456,17 @@ async function loadCatalog({ cursorKey = null, forceRefresh = false } = {}) {
 
     updateCacheStatusUI(res.fromCache);
     applyCatalogFilters();
+    refreshCategoriesView();
+    refreshWishlistUI();
 
     if (state.isAdmin) {
       renderAdminProductsFiltered();
+      renderAdminDashboard({
+        products: state.products,
+        orders: state.adminOrdersCache,
+        onQuickEdit: requestAdminEditProduct
+      });
+      refreshAdminSystemStats();
     }
   } catch (err) {
     showToast(`Gagal memuat katalog: ${err.message}`, 'error');
@@ -315,135 +475,72 @@ async function loadCatalog({ cursorKey = null, forceRefresh = false } = {}) {
   }
 }
 
-async function switchAdminSubPage(page) {
-  if (!['add', 'products', 'orders'].includes(page) || !state.isAdmin) return;
-  state.adminSubPage = page;
-
-  // Matikan listener onValue pesanan bila Admin tidak sedang di halaman Pantau Pemesanan
-  if (page !== 'orders') {
-    adminOrdersSubToken += 1;
-    if (typeof adminOrdersUnsub === 'function') {
-      adminOrdersUnsub();
-      adminOrdersUnsub = null;
-    }
-    updateListenerBadge('admin-listener-badge', false);
-  }
-
-  document.getElementById('admin-page-add').hidden = page !== 'add';
-  document.getElementById('admin-page-products').hidden = page !== 'products';
-  document.getElementById('admin-page-orders').hidden = page !== 'orders';
-
-  for (const btn of document.querySelectorAll('.admin-subnav-btn')) {
-    const active = btn.dataset.adminPage === page;
-    btn.setAttribute('aria-pressed', String(active));
-    btn.className = active
-      ? 'admin-subnav-btn inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-teal-700 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition sm:flex-none sm:text-sm'
-      : 'admin-subnav-btn inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 transition sm:flex-none sm:text-sm';
-  }
-
-  renderAdminProductsFiltered();
-
-  if (page === 'orders' && !adminOrdersUnsub) {
-    const token = ++adminOrdersSubToken;
-    updateListenerBadge('admin-listener-badge', true);
-    try {
-      const unsub = await subscribeAdminOrders(
-        (orders) => {
-          if (token !== adminOrdersSubToken || state.activeTab !== 'admin' || state.adminSubPage !== 'orders') return;
-          state.adminOrdersCache = orders;
-          renderAdminOrders(orders, handleAdminOrderStatus, state.adminOrderStatusFilter);
-        },
-        (err) => {
-          if (token !== adminOrdersSubToken) return;
-          updateListenerBadge('admin-listener-badge', false);
-          showToast(`Gagal memantau pesanan: ${err.message}`, 'error');
-        }
-      );
-
-      if (token !== adminOrdersSubToken || state.activeTab !== 'admin' || state.adminSubPage !== 'orders') {
-        if (typeof unsub === 'function') unsub();
-        return;
-      }
-      adminOrdersUnsub = unsub;
-    } catch (err) {
-      if (token === adminOrdersSubToken) {
-        updateListenerBadge('admin-listener-badge', false);
-        showToast(`Gagal memantau pesanan: ${err.message}`, 'error');
-      }
-    }
-  }
-}
-
-function renderAdminProductsFiltered() {
-  const q = state.adminProductQuery.trim().toLowerCase();
-  const matched = state.products.filter((p) => {
-    if (state.adminProductOrigin !== 'all' && p.o !== state.adminProductOrigin) return false;
-    if (q) {
-      const hay = `${p.id} ${p.n} ${p.cat} ${p.c}`.toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    return true;
-  });
-
-  renderAdminProducts(
-    matched,
-    { onEdit: requestAdminEditProduct, onDelete: requestAdminDeleteProduct },
-    { totalCount: state.products.length }
-  );
-
-  const loadMoreAdminBtn = document.getElementById('admin-load-more-products-btn');
-  if (loadMoreAdminBtn) loadMoreAdminBtn.hidden = !state.hasMore;
-}
-
-async function requestAdminEditProduct(product) {
-  if (!state.isAdmin || !product) return;
-  const dlg = document.getElementById('dialog-edit-product');
-  if (!dlg) return;
-
-  document.getElementById('edit-prod-id').value = product.id;
-  document.getElementById('edit-prod-name').value = product.n || '';
-  document.getElementById('edit-prod-price').value = String(product.p || '');
-  document.getElementById('edit-prod-origin').value = product.o === 'global' ? 'global' : 'lokal';
-  document.getElementById('edit-prod-country').value = product.c || '';
-  document.getElementById('edit-prod-category').value = product.cat || '';
-  document.getElementById('edit-prod-etd').value = product.etd || '';
-  document.getElementById('edit-prod-img').value = product.img || '';
-  document.getElementById('edit-prod-stock').value = '0';
-  document.getElementById('edit-prod-spec').value = '';
-  document.getElementById('edit-prod-desc').value = 'Memuat detail...';
-
-  dlg.showModal();
-  document.getElementById('edit-prod-name')?.focus();
-
-  try {
-    const detail = await fetchProductDetail(product.id);
-    document.getElementById('edit-prod-stock').value = String(detail?.stock ?? 0);
-    document.getElementById('edit-prod-spec').value = detail?.spec || '';
-    document.getElementById('edit-prod-desc').value = detail?.desc || '';
-  } catch (err) {
-    showToast(`Gagal mengambil detail produk: ${err.message}`, 'error');
-  }
-}
-
-function requestAdminDeleteProduct(product) {
-  if (!state.isAdmin || !product) return;
-  state.pendingDeleteProduct = product;
-  const desc = document.getElementById('confirm-delete-desc');
-  if (desc) {
-    desc.textContent = `Yakin ingin menghapus "${product.n}" (${product.id})? Produk akan langsung dihapus dari katalog dan Firebase.`;
-  }
-  document.getElementById('dialog-confirm-delete')?.showModal();
-}
-
 function updateCacheStatusUI(fromCache) {
   const elStatus = document.getElementById('cache-status-text');
   if (!elStatus) return;
   elStatus.textContent = fromCache ? getCatalogCacheAgeLabel() : 'Baru disinkronkan';
 }
 
+function handleToggleWishlist(product) {
+  const res = toggleWishlistId(product.id);
+  showToast(res.added ? `"${product.n}" disimpan ke Wishlist.` : `"${product.n}" dihapus dari Wishlist.`, 'info');
+  applyCatalogFilters();
+  if (state.activeTab === 'categories') refreshCategoriesView();
+  refreshWishlistUI();
+  return res.added;
+}
+
+function refreshWishlistUI() {
+  const ids = getWishlistIds();
+  const matched = state.products.filter((p) => ids.includes(p.id));
+  renderWishlistGrid(matched, {
+    onSelectProduct: openProductDetail,
+    onQuickAdd: (p) => handleAddToCart(p, 1),
+    onToggleWishlist: handleToggleWishlist
+  });
+}
+
+function refreshCategoriesView() {
+  const categories = ['Semua', ...new Set(state.products.map((p) => p.cat).filter(Boolean))];
+  if (!categories.includes(state.catViewCategory)) state.catViewCategory = 'Semua';
+
+  renderCategoriesView({
+    categories,
+    products: state.products,
+    activeCategory: state.catViewCategory,
+    queryText: state.catViewQuery,
+    wishlistIds: getWishlistIds(),
+    onSelectCategory: (cat) => {
+      state.catViewCategory = cat;
+      refreshCategoriesView();
+    },
+    onSelectProduct: openProductDetail,
+    onQuickAdd: (p) => handleAddToCart(p, 1),
+    onToggleWishlist: handleToggleWishlist
+  });
+}
+
 function applyCatalogFilters() {
+  const wishIds = getWishlistIds();
   const categories = ['Semua', ...new Set(state.products.map((p) => p.cat).filter(Boolean))];
   if (!categories.includes(state.category)) state.category = 'Semua';
+
+  renderHomeQuickCategories(state.products, (selectedCat, goToCategoriesView = false) => {
+    state.catViewCategory = selectedCat;
+    state.category = selectedCat;
+    if (goToCategoriesView || !categories.includes(selectedCat)) {
+      switchTab('categories');
+    } else {
+      applyCatalogFilters();
+      document.getElementById('catalog-products-section')?.scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+
+  renderFlashSaleGrid(state.products, wishIds, {
+    onSelectProduct: openProductDetail,
+    onBuyNow: (p) => handleBuyNow(p, 1),
+    onToggleWishlist: handleToggleWishlist
+  });
 
   renderCategoryPills(categories, state.category, (selected) => {
     state.category = selected;
@@ -458,8 +555,10 @@ function applyCatalogFilters() {
   });
 
   renderProductGrid(filtered, {
+    wishlistIds: wishIds,
     onSelectProduct: openProductDetail,
-    onQuickAdd: (product) => handleAddToCart(product, 1)
+    onQuickAdd: (product) => handleAddToCart(product, 1),
+    onToggleWishlist: handleToggleWishlist
   });
 
   const countText = document.getElementById('catalog-count-text');
@@ -483,13 +582,21 @@ function applyCatalogFilters() {
   }
 }
 
+function syncSearchInputs(val) {
+  state.queryText = val;
+  const h = document.getElementById('header-search-input');
+  const m = document.getElementById('mobile-search-input');
+  if (h && h.value !== val) h.value = val;
+  if (m && m.value !== val) m.value = val;
+}
+
 function resetFilters() {
   state.origin = 'all';
   state.category = 'Semua';
-  state.queryText = '';
   state.sort = 'default';
-  document.getElementById('search-input').value = '';
-  document.getElementById('sort-select').value = 'default';
+  syncSearchInputs('');
+  const sortEl = document.getElementById('sort-select');
+  if (sortEl) sortEl.value = 'default';
   syncOriginButtonStyles();
   applyCatalogFilters();
 }
@@ -503,19 +610,19 @@ function syncOriginButtonStyles() {
     if (active) {
       btn.className =
         origin === 'lokal'
-          ? 'origin-pill inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-bold text-white shadow-sm transition sm:text-sm'
+          ? 'origin-pill inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-emerald-600 px-4 py-1.5 text-xs font-extrabold text-white shadow-sm transition'
           : origin === 'global'
-            ? 'origin-pill inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-indigo-700 px-4 py-2 text-xs font-bold text-white shadow-sm transition sm:text-sm'
-            : 'origin-pill min-h-[42px] rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white shadow-sm transition sm:text-sm';
+            ? 'origin-pill inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-indigo-600 px-4 py-1.5 text-xs font-extrabold text-white shadow-sm transition'
+            : 'origin-pill min-h-[38px] rounded-full bg-[#e11d2e] px-4 py-1.5 text-xs font-extrabold text-white shadow-sm transition';
     } else {
       btn.className =
-        'origin-pill inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition sm:text-sm';
+        'origin-pill inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-4 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 transition';
     }
   }
 }
 
 /* ==========================================================================
-   Modal Detail Produk, Keranjang, & Checkout
+   Modal Detail Produk, Keranjang, Checkout & Order Success
    ========================================================================== */
 async function openProductDetail(product) {
   const dlg = document.getElementById('dialog-product');
@@ -525,9 +632,17 @@ async function openProductDetail(product) {
 
   try {
     const detail = await fetchProductDetail(product.id);
-    renderProductDetailContent(product, detail, (prod, qty) => {
-      handleAddToCart(prod, qty);
-      dlg.close('added');
+    renderProductDetailContent(product, detail, {
+      isWishlisted: isInWishlist(product.id),
+      onToggleWishlist: handleToggleWishlist,
+      onAddToCart: (prod, qty) => {
+        handleAddToCart(prod, qty);
+        dlg.close('added');
+      },
+      onBuyNow: (prod, qty) => {
+        dlg.close('buy-now');
+        handleBuyNow(prod, qty);
+      }
     });
   } catch (err) {
     showToast(`Gagal mengambil detail produk: ${err.message}`, 'error');
@@ -540,6 +655,14 @@ function handleAddToCart(product, qty = 1) {
   const msg = `${product.n} (${qty}×) ditambahkan ke keranjang.`;
   showToast(msg, 'success');
   announceSR(msg);
+}
+
+function handleBuyNow(product, qty = 1) {
+  // Pilih hanya item ini lalu langsung buka Checkout
+  setAllCartSelected(false);
+  const cart = addToCart(product, qty);
+  syncCartBadges(cart);
+  openCheckoutModal();
 }
 
 function syncCartBadges(cart = getCart()) {
@@ -562,6 +685,19 @@ function refreshCartUI() {
   const summary = getCartSummary(cart);
   syncCartBadges(cart);
   renderCartModal(cart, summary, {
+    onToggleSelect: (id) => {
+      toggleCartItemSelected(id);
+      refreshCartUI();
+    },
+    onToggleAll: (checked) => {
+      setAllCartSelected(checked);
+      refreshCartUI();
+    },
+    onRemoveSelected: () => {
+      removeSelectedCartItems();
+      refreshCartUI();
+      showToast('Produk terpilih dihapus dari keranjang.', 'info');
+    },
     onUpdateQty: (id, delta) => {
       updateCartItemQty(id, delta);
       refreshCartUI();
@@ -578,15 +714,15 @@ function refreshCartUI() {
 }
 
 function openCheckoutModal() {
-  const cart = getCart();
-  if (!cart.length) {
-    showToast('Keranjang belanja masih kosong.', 'info');
+  const selected = getSelectedCartItems();
+  if (!selected.length) {
+    showToast('Pilih minimal 1 produk di keranjang untuk checkout.', 'info');
     return;
   }
-  const summary = getCartSummary(cart);
-  renderCheckoutSummary(cart, summary);
+  const summary = getCartSummary(getCart());
+  renderCheckoutSummary(selected, summary);
+  syncPreferredPaymentRadios();
 
-  // Auto-fill profil pengguna yang sudah login
   const nameInput = document.getElementById('chk-name');
   const phoneInput = document.getElementById('chk-phone');
   const addrInput = document.getElementById('chk-address');
@@ -601,12 +737,12 @@ function openCheckoutModal() {
   }
 
   const dlg = document.getElementById('dialog-checkout');
-  dlg.showModal();
+  dlg?.showModal();
   nameInput?.focus();
 }
 
 /* ==========================================================================
-   Autentikasi & Manajemen Akun
+   Autentikasi & Akun
    ========================================================================== */
 function setAuthModalMode(mode) {
   state.authMode = mode === 'register' ? 'register' : 'login';
@@ -621,17 +757,17 @@ function setAuthModalMode(mode) {
   const forgotBtn = document.getElementById('auth-forgot-btn');
   const submitBtn = document.getElementById('auth-submit-btn');
 
-  if (titleEl) titleEl.textContent = isReg ? 'Daftar Akun Baypall' : 'Masuk ke Baypall';
+  if (titleEl) titleEl.textContent = isReg ? 'Daftar Akun Bay Shop' : 'Masuk ke Bay Shop';
   if (loginTab) {
     loginTab.setAttribute('aria-pressed', String(!isReg));
     loginTab.className = !isReg
-      ? 'min-h-[40px] rounded-lg bg-white text-xs font-bold text-slate-900 shadow-sm'
+      ? 'min-h-[40px] rounded-lg bg-white text-xs font-extrabold text-[#e11d2e] shadow-sm'
       : 'min-h-[40px] rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900';
   }
   if (regTab) {
     regTab.setAttribute('aria-pressed', String(isReg));
     regTab.className = isReg
-      ? 'min-h-[40px] rounded-lg bg-white text-xs font-bold text-slate-900 shadow-sm'
+      ? 'min-h-[40px] rounded-lg bg-white text-xs font-extrabold text-[#e11d2e] shadow-sm'
       : 'min-h-[40px] rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900';
   }
   if (nameWrap) nameWrap.hidden = !isReg;
@@ -675,27 +811,302 @@ async function loadMyAccountOrders() {
 }
 
 /* ==========================================================================
-   Admin Handlers
+   SELLER CENTER / ADMIN DASHBOARD (5 Sub-Halaman)
    ========================================================================== */
+async function switchAdminSubPage(page) {
+  if (!['dashboard', 'add', 'products', 'orders', 'settings'].includes(page) || !state.isAdmin) return;
+  state.adminSubPage = page;
+
+  const needsOrdersListener = page === 'dashboard' || page === 'orders';
+
+  if (!needsOrdersListener) {
+    adminOrdersSubToken += 1;
+    if (typeof adminOrdersUnsub === 'function') {
+      adminOrdersUnsub();
+      adminOrdersUnsub = null;
+    }
+    updateListenerBadge('admin-listener-badge', false);
+  }
+
+  for (const p of ['dashboard', 'add', 'products', 'orders', 'settings']) {
+    const panel = document.getElementById(`admin-page-${p}`);
+    if (panel) panel.hidden = p !== page;
+  }
+
+  for (const btn of document.querySelectorAll('.admin-subnav-btn')) {
+    const active = btn.dataset.adminPage === page;
+    btn.setAttribute('aria-pressed', String(active));
+    btn.className = active
+      ? 'admin-subnav-btn flex shrink-0 items-center justify-between gap-2 rounded-xl bg-[#e11d2e] px-3.5 py-2.5 text-xs font-extrabold text-white shadow-sm transition lg:w-full lg:text-sm'
+      : 'admin-subnav-btn flex shrink-0 items-center justify-between gap-2 rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100 transition lg:w-full lg:text-sm';
+    const badge = btn.querySelector('span:last-child');
+    if (badge && (btn.dataset.adminPage === 'products' || btn.dataset.adminPage === 'orders')) {
+      badge.className = active
+        ? 'rounded-full bg-white/25 px-2 py-0.5 text-[10px] font-extrabold text-white'
+        : btn.dataset.adminPage === 'orders'
+          ? 'rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-900'
+          : 'rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-extrabold text-slate-800';
+    }
+  }
+
+  renderAdminProductsFiltered();
+  if (page === 'dashboard') {
+    renderAdminDashboard({
+      products: state.products,
+      orders: state.adminOrdersCache,
+      onQuickEdit: requestAdminEditProduct
+    });
+  }
+  if (page === 'add') updateAdminLivePreview();
+  if (page === 'settings') refreshAdminSystemStats();
+
+  if (needsOrdersListener && !adminOrdersUnsub) {
+    const token = ++adminOrdersSubToken;
+    updateListenerBadge('admin-listener-badge', true);
+    try {
+      const unsub = await subscribeAdminOrders(
+        (orders) => {
+          if (token !== adminOrdersSubToken || state.activeTab !== 'admin') return;
+          state.adminOrdersCache = orders;
+          renderAdminOrders(
+            orders,
+            { onStatusChange: handleAdminOrderStatus, onCopyDetail: handleCopyOrderDetail },
+            { statusFilter: state.adminOrderStatusFilter, queryText: state.adminOrderQuery }
+          );
+          if (state.adminSubPage === 'dashboard') {
+            renderAdminDashboard({
+              products: state.products,
+              orders,
+              onQuickEdit: requestAdminEditProduct
+            });
+          }
+        },
+        (err) => {
+          if (token !== adminOrdersSubToken) return;
+          updateListenerBadge('admin-listener-badge', false);
+          showToast(`Gagal memantau pesanan: ${err.message}`, 'error');
+        }
+      );
+
+      if (token !== adminOrdersSubToken || state.activeTab !== 'admin') {
+        if (typeof unsub === 'function') unsub();
+        return;
+      }
+      adminOrdersUnsub = unsub;
+    } catch (err) {
+      if (token === adminOrdersSubToken) {
+        updateListenerBadge('admin-listener-badge', false);
+        showToast(`Gagal memantau pesanan: ${err.message}`, 'error');
+      }
+    }
+  }
+}
+
+function updateAdminLivePreview() {
+  const name = document.getElementById('adm-name')?.value.trim() || 'Nama Produk Anda';
+  const price = Number(document.getElementById('adm-price')?.value) || 0;
+  const stock = Number(document.getElementById('adm-stock')?.value) || 0;
+  const origin = document.getElementById('adm-origin')?.value || 'lokal';
+  const country = document.getElementById('adm-country')?.value.trim() || (origin === 'global' ? 'Impor' : 'Indonesia');
+  const cat = document.getElementById('adm-category')?.value.trim() || 'Kategori';
+  const etd = document.getElementById('adm-etd')?.value.trim() || (origin === 'global' ? '7–14 hari' : '2–4 hari');
+  const imgUrl = document.getElementById('adm-img')?.value.trim() || '';
+
+  const pImg = document.getElementById('adm-preview-img');
+  const pOrigin = document.getElementById('adm-preview-origin');
+  const pCat = document.getElementById('adm-preview-cat');
+  const pName = document.getElementById('adm-preview-name');
+  const pPrice = document.getElementById('adm-preview-price');
+  const pEtd = document.getElementById('adm-preview-etd');
+
+  if (pImg) pImg.src = imgUrl ? safeImageUrl(imgUrl) : './assets/logo.png';
+  if (pOrigin) {
+    pOrigin.textContent = origin === 'global' ? `Luar Negeri • ${country}` : `Lokal • ${country}`;
+    pOrigin.className =
+      origin === 'global'
+        ? 'absolute left-2.5 top-2.5 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[10px] font-bold text-indigo-800'
+        : 'absolute left-2.5 top-2.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800';
+  }
+  if (pCat) pCat.textContent = cat;
+  if (pName) pName.textContent = name;
+  if (pPrice) pPrice.textContent = formatRupiah(price);
+  if (pEtd) pEtd.textContent = `Estimasi tiba: ${etd} • Stok: ${stock}`;
+}
+
+function renderAdminProductsFiltered() {
+  const q = state.adminProductQuery.trim().toLowerCase();
+  let matched = state.products.filter((p) => {
+    if (state.adminProductOrigin !== 'all' && p.o !== state.adminProductOrigin) return false;
+    if (q) {
+      const hay = `${p.id} ${p.n} ${p.cat} ${p.c}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (state.adminProductSort === 'price-asc') matched = [...matched].sort((a, b) => a.p - b.p);
+  else if (state.adminProductSort === 'price-desc') matched = [...matched].sort((a, b) => b.p - a.p);
+  else if (state.adminProductSort === 'name-asc') matched = [...matched].sort((a, b) => a.n.localeCompare(b.n, 'id'));
+
+  renderAdminProducts(
+    matched,
+    {
+      onEdit: requestAdminEditProduct,
+      onDuplicate: handleAdminDuplicateProduct,
+      onDelete: requestAdminDeleteProduct
+    },
+    { totalCount: state.products.length }
+  );
+
+  const loadMoreAdminBtn = document.getElementById('admin-load-more-products-btn');
+  if (loadMoreAdminBtn) loadMoreAdminBtn.hidden = !state.hasMore;
+}
+
+async function handleAdminDuplicateProduct(product) {
+  if (!state.isAdmin || !product) return;
+  await switchAdminSubPage('add');
+  document.getElementById('adm-name').value = `${product.n} (Salinan)`;
+  document.getElementById('adm-price').value = String(product.p || '');
+  document.getElementById('adm-origin').value = product.o === 'global' ? 'global' : 'lokal';
+  document.getElementById('adm-country').value = product.c || 'Indonesia';
+  document.getElementById('adm-category').value = product.cat || '';
+  document.getElementById('adm-etd').value = product.etd || '2–3 hari';
+  document.getElementById('adm-img').value = product.img || '';
+  try {
+    const detail = await fetchProductDetail(product.id);
+    document.getElementById('adm-stock').value = String(detail?.stock ?? 10);
+    document.getElementById('adm-spec').value = detail?.spec || '';
+    document.getElementById('adm-desc').value = detail?.desc || '';
+  } catch {
+    // ignore
+  }
+  updateAdminLivePreview();
+  showToast('Produk diduplikat ke form. Silakan ubah lalu simpan.', 'info');
+  document.getElementById('adm-name')?.focus();
+}
+
+async function requestAdminEditProduct(product) {
+  if (!state.isAdmin || !product) return;
+  const dlg = document.getElementById('dialog-edit-product');
+  if (!dlg) return;
+
+  document.getElementById('edit-prod-id').value = product.id;
+  document.getElementById('edit-prod-name').value = product.n || '';
+  document.getElementById('edit-prod-price').value = String(product.p || '');
+  document.getElementById('edit-prod-origin').value = product.o === 'global' ? 'global' : 'lokal';
+  document.getElementById('edit-prod-country').value = product.c || '';
+  document.getElementById('edit-prod-category').value = product.cat || '';
+  document.getElementById('edit-prod-etd').value = product.etd || '';
+  document.getElementById('edit-prod-img').value = product.img || '';
+  document.getElementById('edit-prod-preview-img').src = safeImageUrl(product.img || '');
+  document.getElementById('edit-prod-stock').value = '0';
+  document.getElementById('edit-prod-spec').value = '';
+  document.getElementById('edit-prod-desc').value = 'Memuat detail...';
+
+  dlg.showModal();
+  document.getElementById('edit-prod-name')?.focus();
+
+  try {
+    const detail = await fetchProductDetail(product.id);
+    document.getElementById('edit-prod-stock').value = String(detail?.stock ?? 0);
+    document.getElementById('edit-prod-spec').value = detail?.spec || '';
+    document.getElementById('edit-prod-desc').value = detail?.desc || '';
+  } catch (err) {
+    showToast(`Gagal mengambil detail produk: ${err.message}`, 'error');
+  }
+}
+
+function requestAdminDeleteProduct(product) {
+  if (!state.isAdmin || !product) return;
+  state.pendingDeleteProduct = product;
+  const desc = document.getElementById('confirm-delete-desc');
+  if (desc) {
+    desc.textContent = `Yakin ingin menghapus "${product.n}" (${product.id})? Produk akan langsung dihapus dari katalog dan Firebase.`;
+  }
+  document.getElementById('dialog-confirm-delete')?.showModal();
+}
+
 async function handleAdminOrderStatus(orderId, newStatus) {
   if (!state.isAdmin) return;
   try {
     await updateOrderStatus(orderId, newStatus);
     showToast(`Status ${orderId} diubah menjadi ${newStatus}.`, 'success');
-    if (!isLiveMode() && state.activeTab === 'admin' && state.adminSubPage === 'orders') {
+    if (!isLiveMode() && state.activeTab === 'admin') {
       const unsub = await subscribeAdminOrders((orders) => {
         state.adminOrdersCache = orders;
-        renderAdminOrders(orders, handleAdminOrderStatus, state.adminOrderStatusFilter);
+        renderAdminOrders(
+          orders,
+          { onStatusChange: handleAdminOrderStatus, onCopyDetail: handleCopyOrderDetail },
+          { statusFilter: state.adminOrderStatusFilter, queryText: state.adminOrderQuery }
+        );
       });
       if (typeof unsub === 'function') unsub();
     }
   } catch (err) {
-    // Kembalikan tampilan dropdown ke status asli di cache/server bila pembaruan gagal
     if (state.activeTab === 'admin' && state.adminSubPage === 'orders') {
-      renderAdminOrders(state.adminOrdersCache, handleAdminOrderStatus, state.adminOrderStatusFilter);
+      renderAdminOrders(
+        state.adminOrdersCache,
+        { onStatusChange: handleAdminOrderStatus, onCopyDetail: handleCopyOrderDetail },
+        { statusFilter: state.adminOrderStatusFilter, queryText: state.adminOrderQuery }
+      );
     }
     showToast(`Gagal mengubah status: ${err.message}`, 'error');
   }
+}
+
+async function handleCopyOrderDetail(order) {
+  const txt = [
+    `Order: ${order.id}`,
+    `Tanggal: ${formatDateTime(order.ts)}`,
+    `Status: ${order.status}`,
+    `Penerima: ${order.name} (${order.phone})`,
+    `Alamat: ${order.addr}`,
+    `Pembayaran: ${order.pay || '-'}`,
+    `Total: ${formatRupiah(order.total)}`
+  ].join('\n');
+  try {
+    await navigator.clipboard.writeText(txt);
+    showToast('Detail pesanan disalin ke clipboard.', 'success');
+  } catch {
+    showToast('Gagal menyalin otomatis.', 'info');
+  }
+}
+
+function exportOrdersToCSV() {
+  const orders = state.adminOrdersCache;
+  if (!orders.length) {
+    showToast('Belum ada data pesanan untuk diekspor.', 'info');
+    return;
+  }
+  const esc = (v) => `"${String(v ?? '').replaceAll('"', '""')}"`;
+  const rows = [
+    ['ID', 'Tanggal', 'Nama', 'HP', 'Alamat', 'Pembayaran', 'Status', 'Total'].map(esc).join(',')
+  ];
+  for (const o of orders) {
+    rows.push(
+      [o.id, formatDateTime(o.ts), o.name, o.phone, o.addr, o.pay || '-', o.status, o.total].map(esc).join(',')
+    );
+  }
+  downloadFile(`bayshop-orders-${new Date().toISOString().slice(0, 10)}.csv`, rows.join('\n'), 'text/csv;charset=utf-8;');
+  showToast('CSV pesanan berhasil diunduh.', 'success');
+}
+
+function exportCatalogToJSON() {
+  const json = JSON.stringify(state.products, null, 2);
+  downloadFile(`bayshop-catalog-${new Date().toISOString().slice(0, 10)}.json`, json, 'application/json');
+  showToast('JSON katalog berhasil diunduh.', 'success');
+}
+
+function downloadFile(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 async function handleAdminDeleteProduct(product) {
@@ -704,6 +1115,7 @@ async function handleAdminDeleteProduct(product) {
     await removeProductAtomic(product.id);
     state.products = state.products.filter((p) => p.id !== product.id);
     applyCatalogFilters();
+    refreshCategoriesView();
     renderAdminProductsFiltered();
     showToast(`Produk "${product.n}" berhasil dihapus.`, 'info');
   } catch (err) {
@@ -711,8 +1123,20 @@ async function handleAdminDeleteProduct(product) {
   }
 }
 
+function refreshAdminSystemStats() {
+  const ver = getLastKnownCatalogVersion();
+  renderAdminSystemStats([
+    { label: 'Mode Koneksi', value: isLiveMode() ? 'Firebase Live (Real-Time)' : 'Mode Demo Lokal', highlight: isLiveMode() ? 'text-emerald-700' : 'text-amber-700' },
+    { label: 'Firebase Project ID', value: firebaseConfig.projectId || '-' },
+    { label: 'Database URL', value: firebaseConfig.databaseURL || '-' },
+    { label: 'Versi Katalog Server', value: ver ? `${ver} (${formatDateTime(ver)})` : 'Belum disinkronkan' },
+    { label: 'Status Cache Lokal', value: getCatalogCacheAgeLabel() },
+    { label: 'Produk Dimuat / Listener', value: `${state.products.length} produk • ${catalogVersionUnsub ? 'Catalog Sync ON' : 'OFF'}` }
+  ]);
+}
+
 /* ==========================================================================
-   Event Wiring & Initialization
+   Setup Banner, Service Worker & Event Wiring
    ========================================================================== */
 function setupConnectionBanner() {
   const live = isLiveMode();
@@ -723,7 +1147,7 @@ function setupConnectionBanner() {
   if (live) {
     if (badge) {
       badge.className =
-        'inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800';
+        'hidden items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-800 xl:inline-flex';
       const dot = badge.querySelector('span');
       if (dot) dot.className = 'h-2 w-2 rounded-full bg-emerald-500';
     }
@@ -736,9 +1160,7 @@ function setupConnectionBanner() {
 
 function registerServiceWorker() {
   if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
-    navigator.serviceWorker.register('./sw.js').catch(() => {
-      // Abaikan jika SW gagal didaftarkan di lingkungan tertentu
-    });
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 }
 
@@ -749,24 +1171,91 @@ function bindEvents() {
     btn.addEventListener('click', () => switchTab(btn.dataset.navTab));
   }
 
+  for (const btn of document.querySelectorAll('[data-scroll-target]')) {
+    btn.addEventListener('click', () => {
+      document.getElementById(btn.dataset.scrollTarget)?.scrollIntoView({ behavior: 'smooth' });
+    });
+  }
+
+  for (const btn of document.querySelectorAll('[data-jump-origin]')) {
+    btn.addEventListener('click', () => {
+      state.origin = btn.dataset.jumpOrigin;
+      syncOriginButtonStyles();
+      applyCatalogFilters();
+      document.getElementById('catalog-products-section')?.scrollIntoView({ behavior: 'smooth' });
+    });
+  }
+
+  // Hero carousel controls
+  document.getElementById('hero-prev-btn')?.addEventListener('click', () => setHeroSlide(state.heroSlide - 1));
+  document.getElementById('hero-next-btn')?.addEventListener('click', () => setHeroSlide(state.heroSlide + 1));
+  for (const dot of document.querySelectorAll('[data-hero-dot]')) {
+    dot.addEventListener('click', () => setHeroSlide(Number(dot.dataset.heroDot)));
+  }
+
+  // Header search inputs
+  const handleGlobalSearch = (e) => {
+    syncSearchInputs(e.target.value);
+    if (state.activeTab !== 'catalog' && e.target.value.trim()) {
+      switchTab('catalog');
+    }
+    applyCatalogFilters();
+  };
+  document.getElementById('header-search-input')?.addEventListener('input', handleGlobalSearch);
+  document.getElementById('mobile-search-input')?.addEventListener('input', handleGlobalSearch);
+  document.getElementById('cat-view-search')?.addEventListener('input', (e) => {
+    state.catViewQuery = e.target.value;
+    refreshCategoriesView();
+  });
+
+  // Cart & Notifications
   document.getElementById('open-cart-header-btn')?.addEventListener('click', openCartModal);
   document.getElementById('open-cart-mobile-btn')?.addEventListener('click', openCartModal);
+  document.getElementById('open-notif-btn')?.addEventListener('click', () => {
+    refreshNotificationsBadge();
+    document.getElementById('dialog-notifications')?.showModal();
+  });
+  document.getElementById('mark-notif-read-btn')?.addEventListener('click', () => {
+    const ids = buildNotificationsList().map((n) => n.id);
+    markNotificationsRead(ids);
+    refreshNotificationsBadge();
+    showToast('Semua notifikasi ditandai dibaca.', 'info');
+  });
 
-  // Header Account Button & Account View Controls
-  document.getElementById('header-account-btn')?.addEventListener('click', () => {
-    if (state.currentUser) {
-      switchTab('account');
-    } else {
-      openAuthModal('login');
+  // Order Success Track Button
+  document.getElementById('order-success-track-btn')?.addEventListener('click', async () => {
+    document.getElementById('dialog-order-success')?.close('track');
+    if (state.lastCreatedOrder?.id) {
+      state.activeOrderId = state.lastCreatedOrder.id;
+      await switchTab('orders');
     }
   });
+
+  // Header & Account Auth Controls
+  document.getElementById('header-account-btn')?.addEventListener('click', () => {
+    if (state.currentUser) switchTab('account');
+    else openAuthModal('login');
+  });
   document.getElementById('account-open-login-btn')?.addEventListener('click', () => openAuthModal('login'));
+  document.getElementById('account-open-register-btn')?.addEventListener('click', () => openAuthModal('register'));
   document.getElementById('account-google-quick-btn')?.addEventListener('click', handleGoogleLogin);
   document.getElementById('auth-google-btn')?.addEventListener('click', handleGoogleLogin);
   document.getElementById('auth-mode-login')?.addEventListener('click', () => setAuthModalMode('login'));
   document.getElementById('auth-mode-register')?.addEventListener('click', () => setAuthModalMode('register'));
 
-  // Toggle Show/Hide Password
+  // Account sub-tabs
+  for (const btn of document.querySelectorAll('.account-menu-btn')) {
+    btn.addEventListener('click', () => switchAccountTab(btn.dataset.accountTab));
+  }
+  for (const radio of document.querySelectorAll('input[name="prefPay"]')) {
+    radio.addEventListener('change', (e) => {
+      setPreferredPayment(e.target.value);
+      syncPreferredPaymentRadios();
+      showToast(`Metode pembayaran default diatur ke ${e.target.value}.`, 'success');
+    });
+  }
+
+  // Show/Hide Password
   const togglePwdBtn = document.getElementById('auth-toggle-pwd-btn');
   const authPwdInput = document.getElementById('auth-password');
   togglePwdBtn?.addEventListener('click', () => {
@@ -774,7 +1263,6 @@ function bindEvents() {
     const isVisible = authPwdInput.type === 'text';
     authPwdInput.type = isVisible ? 'password' : 'text';
     togglePwdBtn.setAttribute('aria-pressed', String(!isVisible));
-    togglePwdBtn.setAttribute('aria-label', isVisible ? 'Tampilkan kata sandi' : 'Sembunyikan kata sandi');
     togglePwdBtn.textContent = isVisible ? 'Tampilkan' : 'Sembunyikan';
   });
 
@@ -783,7 +1271,7 @@ function bindEvents() {
     const emailInput = document.getElementById('auth-email');
     if (!emailInput?.value.trim() || !emailInput.checkValidity()) {
       emailInput?.focus();
-      showToast('Masukkan alamat email Anda terlebih dahulu untuk reset kata sandi.', 'info');
+      showToast('Masukkan alamat email terlebih dahulu.', 'info');
       return;
     }
     try {
@@ -794,7 +1282,7 @@ function bindEvents() {
     }
   });
 
-  // Submit Login / Register Form
+  // Login/Register Submit
   const authForm = document.getElementById('auth-form');
   authForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -812,10 +1300,10 @@ function bindEvents() {
 
       if (state.authMode === 'register') {
         await signUpWithEmail({ name, email, password });
-        showToast('Akun berhasil dibuat! Email verifikasi telah dikirim.', 'success');
+        showToast('Akun berhasil dibuat! Email verifikasi dikirim.', 'success');
       } else {
         await signInWithEmail({ email, password });
-        showToast('Selamat datang kembali di Baypall!', 'success');
+        showToast('Selamat datang kembali di Bay Shop!', 'success');
       }
 
       authForm.reset();
@@ -828,27 +1316,25 @@ function bindEvents() {
     }
   });
 
-  // Account Actions (Logout, Resend Verify, Copy UID, Save Profile, Refresh Orders)
+  // Account Actions
   document.getElementById('account-copy-uid-btn')?.addEventListener('click', async () => {
     const uid = state.currentUser?.uid;
     if (!uid) return;
     try {
       await navigator.clipboard.writeText(uid);
-      showToast('ID Akun (UID) disalin ke clipboard.', 'success');
+      showToast('ID Akun (UID) disalin.', 'success');
     } catch {
-      showToast(`UID Anda: ${uid}`, 'info');
+      showToast(`UID: ${uid}`, 'info');
     }
   });
-
   document.getElementById('account-logout-btn')?.addEventListener('click', async () => {
     await signOutUser();
     showToast('Anda telah keluar dari akun.', 'info');
   });
-
   document.getElementById('account-resend-verify-btn')?.addEventListener('click', async () => {
     try {
       await resendVerificationEmail();
-      showToast('Email verifikasi telah dikirim ulang. Cek kotak masuk / spam.', 'success');
+      showToast('Email verifikasi dikirim ulang.', 'success');
     } catch (err) {
       showToast(translateAuthError(err), 'error');
     }
@@ -880,17 +1366,12 @@ function bindEvents() {
 
   document.getElementById('refresh-account-orders-btn')?.addEventListener('click', loadMyAccountOrders);
 
-  // Filter & Search client-side (0 Firebase reads)
+  // Catalog Filters
   document.getElementById('filter-form')?.addEventListener('submit', (e) => e.preventDefault());
-  document.getElementById('search-input')?.addEventListener('input', (e) => {
-    state.queryText = e.target.value;
-    applyCatalogFilters();
-  });
   document.getElementById('sort-select')?.addEventListener('change', (e) => {
     state.sort = e.target.value;
     applyCatalogFilters();
   });
-
   for (const btn of document.querySelectorAll('.origin-pill')) {
     btn.addEventListener('click', () => {
       state.origin = btn.dataset.origin;
@@ -898,81 +1379,78 @@ function bindEvents() {
       applyCatalogFilters();
     });
   }
-
   document.getElementById('reset-filter-btn')?.addEventListener('click', resetFilters);
   document.getElementById('empty-reset-btn')?.addEventListener('click', resetFilters);
-
   document.getElementById('refresh-catalog-btn')?.addEventListener('click', async () => {
     showToast('Menyegarkan katalog dari server...', 'info');
     await loadCatalog({ forceRefresh: true });
   });
-
   document.getElementById('load-more-btn')?.addEventListener('click', async () => {
     if (!state.lastKey) return;
     await loadCatalog({ cursorKey: state.lastKey });
   });
 
-  // Form Checkout
+  // Checkout Submit (ONLY selected items!)
   const checkoutForm = document.getElementById('checkout-form');
   checkoutForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!validateFormAndFocusFirst(checkoutForm)) return;
 
-    const cart = getCart();
-    if (!cart.length) {
-      showToast('Keranjang belanja kosong.', 'error');
+    const selectedItems = getSelectedCartItems();
+    if (!selectedItems.length) {
+      showToast('Tidak ada produk terpilih di keranjang.', 'error');
       return;
     }
 
     const submitBtn = document.getElementById('chk-submit-btn');
     submitBtn.disabled = true;
-    submitBtn.textContent = 'Mengirim Pesanan...';
+    submitBtn.textContent = 'Memproses Pesanan...';
 
     try {
       const fd = new FormData(checkoutForm);
-      const summary = getCartSummary(cart);
+      const summary = getCartSummary(getCart());
       const custName = String(fd.get('name') || '');
       const custPhone = String(fd.get('phone') || '');
       const custAddr = String(fd.get('addr') || '');
+      const payMethod = String(fd.get('pay') || 'QRIS / E-Wallet');
 
       const created = await submitOrder({
         uid: state.currentUser?.uid || 'guest',
         name: custName,
         phone: custPhone,
         addr: custAddr,
-        pay: String(fd.get('pay') || 'QRIS / E-Wallet'),
+        pay: payMethod,
         note: String(fd.get('note') || ''),
-        items: cart,
-        total: summary.totalPrice
+        items: selectedItems,
+        total: summary.selectedPrice
       });
 
-      // Simpan otomatis ke profil jika user sudah login dan profilnya masih kosong
+      setPreferredPayment(payMethod);
+
       if (state.currentUser && (!state.userProfile?.addr || !state.userProfile?.phone)) {
-        saveUserProfile(state.currentUser.uid, {
-          name: custName,
-          phone: custPhone,
-          addr: custAddr
-        })
+        saveUserProfile(state.currentUser.uid, { name: custName, phone: custPhone, addr: custAddr })
           .then((prof) => {
             state.userProfile = prof;
           })
           .catch(() => {});
       }
 
-      clearCart();
-      syncCartBadges([]);
+      removeSelectedCartItems();
+      syncCartBadges();
       saveMyOrderId(created.id);
+      refreshNotificationsBadge();
       checkoutForm.reset();
-      document.getElementById('dialog-checkout').close('submitted');
+      document.getElementById('dialog-checkout')?.close('submitted');
 
-      showToast(`Pesanan ${created.id} berhasil dikirim!`, 'success');
+      state.lastCreatedOrder = created;
       state.activeOrderId = created.id;
-      await switchTab('orders');
+      renderOrderSuccessModal(created);
+      document.getElementById('dialog-order-success')?.showModal();
     } catch (err) {
       showToast(`Checkout gagal: ${err.message}`, 'error');
     } finally {
       submitBtn.disabled = false;
-      submitBtn.textContent = 'Kirim Pesanan';
+      submitBtn.textContent = 'Bayar Sekarang →';
     }
   });
 
@@ -984,31 +1462,49 @@ function bindEvents() {
     await startTrackingOrder(input.value.trim());
   });
 
-  // Admin: otomatis sesuaikan negara & estimasi saat asal produk diubah
+  // Admin Sub-nav & Jump Buttons
+  for (const btn of document.querySelectorAll('.admin-subnav-btn')) {
+    btn.addEventListener('click', () => switchAdminSubPage(btn.dataset.adminPage));
+  }
+  for (const btn of document.querySelectorAll('[data-admin-jump]')) {
+    btn.addEventListener('click', () => switchAdminSubPage(btn.dataset.adminJump));
+  }
+
+  // Admin Live Preview & Quick Categories
   const admOrigin = document.getElementById('adm-origin');
   const admCountry = document.getElementById('adm-country');
   const admEtd = document.getElementById('adm-etd');
   admOrigin?.addEventListener('change', () => {
     if (admOrigin.value === 'lokal') {
       admCountry.value = 'Indonesia';
-      admEtd.value = '2–4 hari';
+      admEtd.value = '2–3 hari';
     } else {
       if (admCountry.value === 'Indonesia') admCountry.value = 'Jepang';
       admEtd.value = '7–14 hari';
     }
+    updateAdminLivePreview();
   });
 
-  // Admin: Submit Produk Baru
+  for (const chip of document.querySelectorAll('[data-quick-cat]')) {
+    chip.addEventListener('click', () => {
+      const catInput = document.getElementById('adm-category');
+      if (catInput) {
+        catInput.value = chip.dataset.quickCat;
+        updateAdminLivePreview();
+      }
+    });
+  }
+
   const adminForm = document.getElementById('admin-product-form');
+  adminForm?.addEventListener('input', updateAdminLivePreview);
+  adminForm?.addEventListener('reset', () => setTimeout(updateAdminLivePreview, 0));
   adminForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (!state.isAdmin) return;
-    if (!validateFormAndFocusFirst(adminForm)) return;
+    if (!state.isAdmin || !validateFormAndFocusFirst(adminForm)) return;
 
     const btn = document.getElementById('adm-submit-btn');
     btn.disabled = true;
     btn.textContent = 'Menyimpan...';
-
     try {
       const fd = new FormData(adminForm);
       const created = await saveProductAtomic({
@@ -1026,31 +1522,38 @@ function bindEvents() {
 
       state.products = [created, ...state.products.filter((p) => p.id !== created.id)];
       applyCatalogFilters();
+      refreshCategoriesView();
       renderAdminProductsFiltered();
       adminForm.reset();
       admCountry.value = 'Indonesia';
-      admEtd.value = '2–4 hari';
-      showToast(`Produk "${created.n}" berhasil disimpan!`, 'success');
+      admEtd.value = '2–3 hari';
+      updateAdminLivePreview();
+      showToast(`Produk "${created.n}" berhasil diterbitkan!`, 'success');
     } catch (err) {
       showToast(`Gagal menyimpan produk: ${err.message}`, 'error');
     } finally {
       btn.disabled = false;
-      btn.textContent = 'Simpan Produk';
+      btn.textContent = 'Simpan & Terbitkan Produk';
     }
   });
 
-  // Admin: Sub-Navigasi Halaman Terpisah (Tambah Produk | Kelola & Hapus | Pantau Pemesanan)
-  for (const btn of document.querySelectorAll('.admin-subnav-btn')) {
-    btn.addEventListener('click', () => switchAdminSubPage(btn.dataset.adminPage));
-  }
+  // Admin Edit Image Preview
+  document.getElementById('edit-prod-img')?.addEventListener('input', (e) => {
+    const img = document.getElementById('edit-prod-preview-img');
+    if (img) img.src = e.target.value.trim() ? safeImageUrl(e.target.value.trim()) : './assets/logo.png';
+  });
 
-  // Admin: Filter & Refresh Halaman Kelola/Hapus Produk
+  // Admin Products Filter & Refresh
   document.getElementById('admin-product-search')?.addEventListener('input', (e) => {
     state.adminProductQuery = e.target.value;
     renderAdminProductsFiltered();
   });
   document.getElementById('admin-product-origin-filter')?.addEventListener('change', (e) => {
     state.adminProductOrigin = e.target.value;
+    renderAdminProductsFiltered();
+  });
+  document.getElementById('admin-product-sort')?.addEventListener('change', (e) => {
+    state.adminProductSort = e.target.value;
     renderAdminProductsFiltered();
   });
   document.getElementById('admin-refresh-products-btn')?.addEventListener('click', async () => {
@@ -1062,27 +1565,23 @@ function bindEvents() {
     await loadCatalog({ cursorKey: state.lastKey });
   });
 
-  // Admin: Konfirmasi Hapus Produk Dialog
+  // Admin Delete Confirm
   document.getElementById('confirm-delete-yes-btn')?.addEventListener('click', async () => {
     const target = state.pendingDeleteProduct;
     state.pendingDeleteProduct = null;
     document.getElementById('dialog-confirm-delete')?.close('confirm');
-    if (target) {
-      await handleAdminDeleteProduct(target);
-    }
+    if (target) await handleAdminDeleteProduct(target);
   });
 
-  // Admin: Simpan Edit Produk
+  // Admin Edit Submit
   const editProductForm = document.getElementById('edit-product-form');
   editProductForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (!state.isAdmin) return;
-    if (!validateFormAndFocusFirst(editProductForm)) return;
+    if (!state.isAdmin || !validateFormAndFocusFirst(editProductForm)) return;
 
     const btn = document.getElementById('edit-prod-submit-btn');
     btn.disabled = true;
     btn.textContent = 'Menyimpan...';
-
     try {
       const fd = new FormData(editProductForm);
       const existingId = String(fd.get('id') || '').trim();
@@ -1106,6 +1605,7 @@ function bindEvents() {
 
       state.products = state.products.map((p) => (p.id === existingId ? updated : p));
       applyCatalogFilters();
+      refreshCategoriesView();
       renderAdminProductsFiltered();
       document.getElementById('dialog-edit-product')?.close('saved');
       showToast(`Perubahan "${updated.n}" berhasil disimpan!`, 'success');
@@ -1117,13 +1617,27 @@ function bindEvents() {
     }
   });
 
-  // Admin: Filter Status di Halaman Pantau Pemesanan
+  // Admin Orders Search, Filter & Export
   document.getElementById('admin-order-status-filter')?.addEventListener('change', (e) => {
     state.adminOrderStatusFilter = e.target.value;
-    renderAdminOrders(state.adminOrdersCache, handleAdminOrderStatus, state.adminOrderStatusFilter);
+    renderAdminOrders(
+      state.adminOrdersCache,
+      { onStatusChange: handleAdminOrderStatus, onCopyDetail: handleCopyOrderDetail },
+      { statusFilter: state.adminOrderStatusFilter, queryText: state.adminOrderQuery }
+    );
   });
+  document.getElementById('admin-order-search')?.addEventListener('input', (e) => {
+    state.adminOrderQuery = e.target.value;
+    renderAdminOrders(
+      state.adminOrdersCache,
+      { onStatusChange: handleAdminOrderStatus, onCopyDetail: handleCopyOrderDetail },
+      { statusFilter: state.adminOrderStatusFilter, queryText: state.adminOrderQuery }
+    );
+  });
+  document.getElementById('admin-export-orders-csv-btn')?.addEventListener('click', exportOrdersToCSV);
+  document.getElementById('dash-export-csv-btn')?.addEventListener('click', exportOrdersToCSV);
 
-  // Admin: Seed 14 Produk Contoh
+  // Admin Seed Sample Products
   document.getElementById('seed-sample-btn')?.addEventListener('click', async () => {
     if (!state.isAdmin) return;
     try {
@@ -1135,42 +1649,46 @@ function bindEvents() {
     }
   });
 
-  // Kunci zoom cubit (pinch-zoom) & double-tap zoom di perangkat seluler (termasuk iOS Safari)
-  document.addEventListener(
-    'touchstart',
-    (e) => {
-      if (e.touches.length > 1) e.preventDefault();
-    },
-    { passive: false }
-  );
-  document.addEventListener(
-    'touchmove',
-    (e) => {
-      if (e.touches.length > 1) e.preventDefault();
-    },
-    { passive: false }
-  );
+  // Admin System Diagnostics Actions
+  document.getElementById('sys-force-sync-btn')?.addEventListener('click', async () => {
+    await loadCatalog({ forceRefresh: true });
+    refreshAdminSystemStats();
+    showToast('Sinkronisasi katalog selesai.', 'success');
+  });
+  document.getElementById('sys-clear-cache-btn')?.addEventListener('click', () => {
+    clearCachedCatalog();
+    clearDetailCache();
+    refreshAdminSystemStats();
+    showToast('Cache katalog & detail lokal dibersihkan.', 'info');
+  });
+  document.getElementById('sys-export-catalog-btn')?.addEventListener('click', exportCatalogToJSON);
+
+  // Kunci zoom cubit di seluler
+  document.addEventListener('touchstart', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
   document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
   document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
 
-  // Sinkronkan versi katalog ringan saat pengguna kembali membuka tab
+  // Sync saat tab kembali aktif
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && state.activeTab === 'catalog') {
       loadCatalog();
     }
   });
 
-  // Wajib lepas semua listener onValue saat halaman ditinggalkan
+  // Cleanup & bfcache listener
   window.addEventListener('pagehide', () => stopRealtimeListeners({ includeCatalog: true }));
-
-  // Pulihkan listener real-time bila halaman dikembalikan dari bfcache browser
   window.addEventListener('pageshow', (e) => {
     if (!e.persisted) return;
     startCatalogVersionListener();
     if (state.activeTab === 'orders' && state.activeOrderId) {
       startTrackingOrder(state.activeOrderId);
-    } else if (state.activeTab === 'admin' && state.isAdmin && state.adminSubPage === 'orders') {
-      switchAdminSubPage('orders');
+    } else if (
+      state.activeTab === 'admin' &&
+      state.isAdmin &&
+      (state.adminSubPage === 'orders' || state.adminSubPage === 'dashboard')
+    ) {
+      switchAdminSubPage(state.adminSubPage);
     }
   });
 }
@@ -1182,10 +1700,14 @@ async function init() {
   initFormValidationSync();
   setupConnectionBanner();
   syncCartBadges();
+  syncPreferredPaymentRadios();
+  refreshNotificationsBadge();
+  initHeroCarousel();
+  initFlashSaleTimer();
   bindEvents();
   registerServiceWorker();
 
-  // Pantau status autentikasi Firebase (tersimpan lokal di IndexedDB, 0 RTDB read)
+  // Pantau status autentikasi Firebase
   observeAuthState(async (user) => {
     const token = ++authChangeToken;
     const prevUid = state.currentUser?.uid || null;
@@ -1203,6 +1725,7 @@ async function init() {
     setAdminNavVisibility(state.isAdmin);
     if (state.isAdmin) {
       renderAdminProductsFiltered();
+      refreshAdminSystemStats();
     }
 
     if (!state.isAdmin && state.activeTab === 'admin') {
@@ -1220,30 +1743,27 @@ async function init() {
       state.userProfile = profile;
 
       if (state.activeTab === 'account') {
-        renderAccountView(user, state.userProfile);
+        renderAccountView(user, state.userProfile, state.isAdmin);
         await loadMyAccountOrders();
       } else if (
         state.activeTab === 'admin' &&
         state.isAdmin &&
-        state.adminSubPage === 'orders' &&
+        (state.adminSubPage === 'orders' || state.adminSubPage === 'dashboard') &&
         !adminOrdersUnsub
       ) {
-        await switchAdminSubPage('orders');
+        await switchAdminSubPage(state.adminSubPage);
       }
     } else {
       state.userProfile = null;
       state.adminOrdersCache = [];
       renderAccountOrdersList([], () => {});
       if (state.activeTab === 'account') {
-        renderAccountView(null, null);
+        renderAccountView(null, null, false);
       }
     }
-  }).catch(() => {
-    // Tetap biarkan katalog berjalan jika Firebase Auth gagal dimuat (mis. offline)
-  });
+  }).catch(() => {});
 
   await loadCatalog();
-  // Mulai listener real-time ringan (~13 byte) setelah pemuatan awal selesai agar tidak dobel baca
   startCatalogVersionListener();
 }
 

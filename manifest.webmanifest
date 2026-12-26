@@ -1,13 +1,13 @@
 {
-  "name": "Baypall — Belanja Lokal & Global",
-  "short_name": "Baypall",
-  "description": "Aplikasi belanja online mobile-first dual-origin (Produk Lokal & Luar Negeri) yang cepat dan hemat kuota.",
+  "name": "Bay Shop — Shop Smart, Live Better",
+  "short_name": "Bay Shop",
+  "description": "Aplikasi belanja online modern Lokal & Luar Negeri yang cepat, hemat, dan tersinkronisasi real-time dengan Firebase.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#0f172a",
-  "theme_color": "#0f766e",
+  "background_color": "#0b0f19",
+  "theme_color": "#dc2626",
   "lang": "id",
   "icons": [
     {
