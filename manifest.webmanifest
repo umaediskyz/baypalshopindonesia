@@ -1,0 +1,20 @@
+{
+  "name": "Baypall — Belanja Lokal & Global",
+  "short_name": "Baypall",
+  "description": "Aplikasi belanja online mobile-first dual-origin (Produk Lokal & Luar Negeri) yang cepat dan hemat kuota.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f172a",
+  "theme_color": "#0f766e",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "./assets/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
