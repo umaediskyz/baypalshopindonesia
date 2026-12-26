@@ -1,0 +1,321 @@
+/* ==========================================================================
+   Baypall Custom Styles — Modern Web Guidance Compliant
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+  --baypall-teal: #0f766e;
+  --baypall-teal-light: #0d9488;
+  --baypall-slate: #0f172a;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  touch-action: pan-x pan-y;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: #f8fafc;
+  color: #0f172a;
+  min-block-size: 100dvb;
+  padding-block-end: calc(4.5rem + env(safe-area-inset-bottom));
+  touch-action: pan-x pan-y;
+  overscroll-behavior-y: contain;
+}
+
+/* Cegah auto-zoom iOS saat mengetuk input form */
+input,
+select,
+textarea {
+  font-size: max(16px, 1em);
+}
+
+@media (min-width: 768px) {
+  body {
+    padding-block-end: 0;
+  }
+}
+
+/* Visually hidden utility (termasuk fokus untuk skip-link) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus {
+  position: fixed;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  z-index: 100;
+  padding: 0.65rem 1rem;
+  border-radius: 0.75rem;
+  background: #0f172a;
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+}
+
+/* High-contrast focus ring */
+:where(a:any-link, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid #0d9488;
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Splash Screen (muncul hanya sekali per sesi via sessionStorage)
+   ========================================================================== */
+#splash-screen {
+  display: none;
+}
+
+html.baypall-splash-pending #splash-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  min-block-size: 100dvb;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(20, 184, 166, 0.28), transparent 48%),
+    radial-gradient(circle at 80% 80%, rgba(245, 158, 11, 0.18), transparent 45%),
+    linear-gradient(145deg, #0f172a 0%, #115e59 55%, #0f172a 100%);
+  color: #ffffff;
+  opacity: 1;
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#splash-screen.is-leaving {
+  opacity: 0 !important;
+  transform: scale(1.04);
+  pointer-events: none;
+}
+
+.splash-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 2rem;
+  animation: baypallSplashIn 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.splash-logo-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 6.5rem;
+  block-size: 6.5rem;
+  border-radius: 1.75rem;
+  padding: 0.35rem;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.05));
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.35),
+    0 0 0 1px rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(8px);
+}
+
+.splash-logo-wrap img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  border-radius: 1.4rem;
+}
+
+.splash-loader-track {
+  inline-size: 9rem;
+  block-size: 0.25rem;
+  margin-block-start: 1.5rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+
+.splash-loader-bar {
+  inline-size: 50%;
+  block-size: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #5eead4, #fbbf24);
+  animation: baypallLoaderSlide 1.2s ease-in-out infinite;
+}
+
+@keyframes baypallSplashIn {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.84);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes baypallLoaderSlide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.baypall-splash-pending #splash-screen {
+    transition: opacity 0.18s linear;
+  }
+  #splash-screen.is-leaving {
+    transform: none;
+  }
+  .splash-card {
+    animation: none;
+  }
+  .splash-loader-bar {
+    animation: none;
+    inline-size: 100%;
+  }
+}
+
+/* ==========================================================================
+   Native <dialog> Modal & Scroll Containment (Modern Web Guidance)
+   ========================================================================== */
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  border: 0;
+  padding: 0;
+  max-inline-size: min(94vw, 36rem);
+  max-block-size: 90dvb;
+  inline-size: 100%;
+  border-radius: 1.25rem;
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.35);
+  overflow: hidden;
+}
+
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+  animation: dialogPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(4px);
+}
+
+@keyframes dialogPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog[open] {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   Form Validation (:user-invalid + fallback) & Mobile Touch Targets
+   ========================================================================== */
+.baypall-input {
+  font: inherit;
+  font-size: max(1rem, 1em);
+  min-block-size: 46px;
+}
+
+.error-msg {
+  display: none;
+  align-items: center;
+  gap: 0.35rem;
+  color: #b91c1c;
+  font-size: 0.8125rem;
+  margin-block-start: 0.3rem;
+}
+
+:is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) {
+  border-color: #dc2626 !important;
+  background-color: #fef2f2 !important;
+}
+
+:is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) + .error-msg {
+  display: flex;
+}
+
+:is(input, select, textarea):user-valid {
+  border-color: #059669;
+}
+
+/* ==========================================================================
+   Product Cards, Clamp, Horizontal Pill Scroll, Toast
+   ========================================================================== */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.product-card {
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+@media (hover: hover) {
+  .product-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.12);
+  }
+}
+
+.bottom-nav-safe {
+  padding-block-end: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.toast-banner {
+  position: fixed;
+  inset-block-end: calc(4.75rem + env(safe-area-inset-bottom));
+  inset-inline: 1rem;
+  margin-inline: auto;
+  max-inline-size: 26rem;
+  z-index: 60;
+  pointer-events: none;
+}
+
+@media (min-width: 768px) {
+  .toast-banner {
+    inset-block-end: 1.5rem;
+    inset-inline-start: auto;
+    inset-inline-end: 1.5rem;
+    margin-inline: 0;
+  }
+}
