@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Bay Shop Design System — Obsidian & Crimson Marketplace UI
+   Baypallshop Design System — Obsidian & Crimson Marketplace UI
    Shop Smart, Live Better
    ========================================================================== */
 
@@ -42,6 +42,7 @@ body {
   padding-block-end: calc(4.85rem + env(safe-area-inset-bottom));
   touch-action: pan-x pan-y;
   overscroll-behavior-y: contain;
+  overflow-x: clip;
 }
 
 .tabular-nums {

@@ -757,7 +757,7 @@ function setAuthModalMode(mode) {
   const forgotBtn = document.getElementById('auth-forgot-btn');
   const submitBtn = document.getElementById('auth-submit-btn');
 
-  if (titleEl) titleEl.textContent = isReg ? 'Daftar Akun Bay Shop' : 'Masuk ke Bay Shop';
+  if (titleEl) titleEl.textContent = isReg ? 'Daftar Akun Baypallshop' : 'Masuk ke Baypallshop';
   if (loginTab) {
     loginTab.setAttribute('aria-pressed', String(!isReg));
     loginTab.className = !isReg
@@ -835,17 +835,19 @@ async function switchAdminSubPage(page) {
 
   for (const btn of document.querySelectorAll('.admin-subnav-btn')) {
     const active = btn.dataset.adminPage === page;
+    const isSettings = btn.dataset.adminPage === 'settings';
+    const spanCls = isSettings ? 'col-span-2 sm:col-span-1 lg:col-span-1' : '';
     btn.setAttribute('aria-pressed', String(active));
     btn.className = active
-      ? 'admin-subnav-btn flex shrink-0 items-center justify-between gap-2 rounded-xl bg-[#e11d2e] px-3.5 py-2.5 text-xs font-extrabold text-white shadow-sm transition lg:w-full lg:text-sm'
-      : 'admin-subnav-btn flex shrink-0 items-center justify-between gap-2 rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100 transition lg:w-full lg:text-sm';
+      ? `admin-subnav-btn flex w-full min-w-0 items-center justify-between gap-1.5 rounded-xl bg-[#e11d2e] px-3 py-2.5 text-xs font-extrabold text-white shadow-sm transition lg:px-3.5 lg:text-sm ${spanCls}`.trim()
+      : `admin-subnav-btn flex w-full min-w-0 items-center justify-between gap-1.5 rounded-xl bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100 transition lg:px-3.5 lg:text-sm ${spanCls}`.trim();
     const badge = btn.querySelector('span:last-child');
     if (badge && (btn.dataset.adminPage === 'products' || btn.dataset.adminPage === 'orders')) {
       badge.className = active
-        ? 'rounded-full bg-white/25 px-2 py-0.5 text-[10px] font-extrabold text-white'
+        ? 'shrink-0 rounded-full bg-white/25 px-2 py-0.5 text-[10px] font-extrabold text-white'
         : btn.dataset.adminPage === 'orders'
-          ? 'rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-900'
-          : 'rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-extrabold text-slate-800';
+          ? 'shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-900'
+          : 'shrink-0 rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-extrabold text-slate-800';
     }
   }
 
@@ -1087,13 +1089,13 @@ function exportOrdersToCSV() {
       [o.id, formatDateTime(o.ts), o.name, o.phone, o.addr, o.pay || '-', o.status, o.total].map(esc).join(',')
     );
   }
-  downloadFile(`bayshop-orders-${new Date().toISOString().slice(0, 10)}.csv`, rows.join('\n'), 'text/csv;charset=utf-8;');
+  downloadFile(`baypallshop-orders-${new Date().toISOString().slice(0, 10)}.csv`, rows.join('\n'), 'text/csv;charset=utf-8;');
   showToast('CSV pesanan berhasil diunduh.', 'success');
 }
 
 function exportCatalogToJSON() {
   const json = JSON.stringify(state.products, null, 2);
-  downloadFile(`bayshop-catalog-${new Date().toISOString().slice(0, 10)}.json`, json, 'application/json');
+  downloadFile(`baypallshop-catalog-${new Date().toISOString().slice(0, 10)}.json`, json, 'application/json');
   showToast('JSON katalog berhasil diunduh.', 'success');
 }
 
@@ -1303,7 +1305,7 @@ function bindEvents() {
         showToast('Akun berhasil dibuat! Email verifikasi dikirim.', 'success');
       } else {
         await signInWithEmail({ email, password });
-        showToast('Selamat datang kembali di Bay Shop!', 'success');
+        showToast('Selamat datang kembali di Baypallshop!', 'success');
       }
 
       authForm.reset();

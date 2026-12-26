@@ -1297,7 +1297,7 @@ export function renderAccountView(user, profile, isAdmin = false) {
   const verifyBadge = document.getElementById('account-verify-badge');
   const resendBtn = document.getElementById('account-resend-verify-btn');
 
-  if (nameEl) nameEl.textContent = user.displayName || 'Pengguna Bay Shop';
+  if (nameEl) nameEl.textContent = user.displayName || 'Pengguna Baypallshop';
   if (emailEl) emailEl.textContent = user.email || '-';
   if (uidEl) uidEl.textContent = user.uid || '-';
 
@@ -1507,31 +1507,31 @@ export function renderAdminDashboard({ products, orders, onQuickEdit }) {
     kpiGrid.replaceChildren(
       el(
         'div',
-        { className: 'rounded-2xl border border-slate-200 bg-white p-4 shadow-sm' },
-        el('p', { className: 'text-[11px] font-bold uppercase text-slate-500', textContent: 'Pesanan Masuk' }),
-        el('p', { className: 'tabular-nums mt-1 text-2xl font-extrabold text-slate-900', textContent: String(orders.length) }),
-        el('p', { className: 'mt-0.5 text-[11px] font-semibold text-emerald-600', textContent: 'Real-time RTDB' })
+        { className: 'min-w-0 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm sm:p-4' },
+        el('p', { className: 'text-[10px] font-bold uppercase text-slate-500 sm:text-[11px]', textContent: 'Pesanan Masuk' }),
+        el('p', { className: 'tabular-nums mt-1 text-xl font-extrabold text-slate-900 sm:text-2xl', textContent: String(orders.length) }),
+        el('p', { className: 'mt-0.5 text-[10px] font-semibold text-emerald-600 sm:text-[11px]', textContent: 'Real-time RTDB' })
       ),
       el(
         'div',
-        { className: 'rounded-2xl border border-amber-200 bg-amber-50 p-4 shadow-sm' },
-        el('p', { className: 'text-[11px] font-bold uppercase text-amber-800', textContent: 'Perlu Diproses' }),
-        el('p', { className: 'tabular-nums mt-1 text-2xl font-extrabold text-amber-900', textContent: String(pendingCount) }),
-        el('p', { className: 'mt-0.5 text-[11px] font-semibold text-amber-700', textContent: 'Menunggu & Diproses' })
+        { className: 'min-w-0 rounded-2xl border border-amber-200 bg-amber-50 p-3.5 shadow-sm sm:p-4' },
+        el('p', { className: 'text-[10px] font-bold uppercase text-amber-800 sm:text-[11px]', textContent: 'Perlu Diproses' }),
+        el('p', { className: 'tabular-nums mt-1 text-xl font-extrabold text-amber-900 sm:text-2xl', textContent: String(pendingCount) }),
+        el('p', { className: 'mt-0.5 text-[10px] font-semibold text-amber-700 sm:text-[11px]', textContent: 'Menunggu & Diproses' })
       ),
       el(
         'div',
-        { className: 'rounded-2xl border border-slate-200 bg-white p-4 shadow-sm' },
-        el('p', { className: 'text-[11px] font-bold uppercase text-slate-500', textContent: 'Produk Aktif' }),
-        el('p', { className: 'tabular-nums mt-1 text-2xl font-extrabold text-slate-900', textContent: String(products.length) }),
-        el('p', { className: 'mt-0.5 text-[11px] font-semibold text-slate-500', textContent: 'Lokal & Global' })
+        { className: 'min-w-0 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm sm:p-4' },
+        el('p', { className: 'text-[10px] font-bold uppercase text-slate-500 sm:text-[11px]', textContent: 'Produk Aktif' }),
+        el('p', { className: 'tabular-nums mt-1 text-xl font-extrabold text-slate-900 sm:text-2xl', textContent: String(products.length) }),
+        el('p', { className: 'mt-0.5 text-[10px] font-semibold text-slate-500 sm:text-[11px]', textContent: 'Lokal & Global' })
       ),
       el(
         'div',
-        { className: 'rounded-2xl border border-slate-200 bg-white p-4 shadow-sm' },
-        el('p', { className: 'text-[11px] font-bold uppercase text-slate-500', textContent: 'Rata-rata Order' }),
-        el('p', { className: 'tabular-nums mt-1 text-lg font-extrabold text-[#e11d2e] sm:text-xl', textContent: formatRupiah(avgOrder) }),
-        el('p', { className: 'mt-0.5 text-[11px] font-semibold text-slate-500', textContent: 'Per transaksi aktif' })
+        { className: 'min-w-0 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm sm:p-4' },
+        el('p', { className: 'text-[10px] font-bold uppercase text-slate-500 sm:text-[11px]', textContent: 'Rata-rata Order' }),
+        el('p', { className: 'tabular-nums mt-1 break-words text-base font-extrabold text-[#e11d2e] sm:text-xl', textContent: formatRupiah(avgOrder) }),
+        el('p', { className: 'mt-0.5 text-[10px] font-semibold text-slate-500 sm:text-[11px]', textContent: 'Per transaksi aktif' })
       )
     );
   }
@@ -1561,10 +1561,10 @@ export function renderAdminDashboard({ products, orders, onQuickEdit }) {
         ...products.slice(0, 4).map((p) =>
           el(
             'li',
-            { className: 'flex items-center justify-between gap-2.5 rounded-xl border border-slate-100 bg-slate-50 p-2.5' },
-            el('div', { className: 'flex min-w-0 items-center gap-2.5' },
+            { className: 'flex min-w-0 items-center justify-between gap-2.5 rounded-xl border border-slate-100 bg-slate-50 p-2.5' },
+            el('div', { className: 'flex min-w-0 flex-1 items-center gap-2.5' },
               createProductImage(p.img, p.n, 'h-10 w-10 shrink-0 rounded-lg object-cover border border-slate-200', true),
-              el('div', { className: 'min-w-0' },
+              el('div', { className: 'min-w-0 flex-1' },
                 el('p', { className: 'truncate text-xs font-bold text-slate-900', textContent: p.n }),
                 el('p', { className: 'tabular-nums text-[11px] font-extrabold text-[#e11d2e]', textContent: formatRupiah(p.p) })
               )
@@ -1585,13 +1585,13 @@ export function renderAdminDashboard({ products, orders, onQuickEdit }) {
       ...ranked.map((row, idx) =>
         el(
           'li',
-          { className: 'flex items-center justify-between gap-2.5 rounded-xl border border-slate-100 bg-slate-50 p-2.5' },
-          el('div', { className: 'flex min-w-0 items-center gap-2.5' },
+          { className: 'flex min-w-0 items-center justify-between gap-2.5 rounded-xl border border-slate-100 bg-slate-50 p-2.5' },
+          el('div', { className: 'flex min-w-0 flex-1 items-center gap-2.5' },
             el('span', {
               className: `flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold ${idx === 0 ? 'bg-[#e11d2e] text-white' : 'bg-slate-200 text-slate-700'}`,
               textContent: String(idx + 1)
             }),
-            el('div', { className: 'min-w-0' },
+            el('div', { className: 'min-w-0 flex-1' },
               el('p', { className: 'truncate text-xs font-bold text-slate-900', textContent: row.name }),
               el('p', { className: 'tabular-nums text-[10px] font-semibold text-slate-500', textContent: formatRupiah(row.rev) })
             )
@@ -1621,17 +1621,17 @@ export function renderAdminOrders(orders, actions, { statusFilter = 'all', query
       .reduce((sum, o) => sum + (Number(o.total) || 0), 0);
 
     summaryEl.replaceChildren(
-      el('div', { className: 'rounded-2xl border border-slate-200 bg-slate-50 p-3' },
+      el('div', { className: 'min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-3' },
         el('p', { className: 'text-[10px] font-bold uppercase text-slate-500', textContent: 'Total Pesanan' }),
         el('p', { className: 'tabular-nums mt-0.5 text-lg font-extrabold text-slate-900', textContent: String(orders.length) })
       ),
-      el('div', { className: 'rounded-2xl border border-amber-200 bg-amber-50 p-3' },
+      el('div', { className: 'min-w-0 rounded-2xl border border-amber-200 bg-amber-50 p-3' },
         el('p', { className: 'text-[10px] font-bold uppercase text-amber-800', textContent: 'Perlu Diproses' }),
         el('p', { className: 'tabular-nums mt-0.5 text-lg font-extrabold text-amber-900', textContent: String(pendingCount) })
       ),
-      el('div', { className: 'col-span-2 rounded-2xl border border-rose-200 bg-rose-50 p-3 sm:col-span-1' },
+      el('div', { className: 'col-span-2 min-w-0 rounded-2xl border border-rose-200 bg-rose-50 p-3 sm:col-span-1' },
         el('p', { className: 'text-[10px] font-bold uppercase text-[#be123c]', textContent: 'Omzet Dimuat' }),
-        el('p', { className: 'tabular-nums mt-0.5 text-lg font-extrabold text-[#9f1239]', textContent: formatRupiah(totalRevenue) })
+        el('p', { className: 'tabular-nums mt-0.5 break-words text-lg font-extrabold text-[#9f1239]', textContent: formatRupiah(totalRevenue) })
       )
     );
   }
@@ -1672,13 +1672,13 @@ export function renderAdminOrders(orders, actions, { statusFilter = 'all', query
 
       return el(
         'div',
-        { className: 'rounded-2xl border border-slate-200 bg-slate-50/70 p-4 text-xs shadow-sm' },
+        { className: 'min-w-0 rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 text-xs shadow-sm sm:p-4' },
         el(
           'div',
           { className: 'flex flex-wrap items-center justify-between gap-2' },
-          el('div', {},
-            el('span', { className: 'font-mono text-sm font-extrabold text-slate-900', textContent: order.id }),
-            el('span', { className: 'ml-2 text-slate-500', textContent: formatDateTime(order.ts) })
+          el('div', { className: 'min-w-0' },
+            el('span', { className: 'block break-all font-mono text-sm font-extrabold text-slate-900 sm:inline', textContent: order.id }),
+            el('span', { className: 'text-slate-500 sm:ml-2', textContent: formatDateTime(order.ts) })
           ),
           el('div', { className: 'flex flex-wrap items-center gap-2' },
             el('span', { className: `rounded-full border px-2.5 py-0.5 font-bold ${statusBadgeClass(order.status)}`, textContent: order.status }),
@@ -1687,7 +1687,7 @@ export function renderAdminOrders(orders, actions, { statusFilter = 'all', query
         ),
         el(
           'div',
-          { className: 'mt-2.5 space-y-1 border-t border-slate-200/80 pt-2.5 text-slate-700' },
+          { className: 'mt-2.5 space-y-1 break-words border-t border-slate-200/80 pt-2.5 text-slate-700' },
           el('p', { className: 'font-bold text-slate-900', textContent: `${order.name} • ${order.phone}` }),
           el('p', { textContent: `Alamat: ${order.addr}` }),
           el('p', { textContent: `Pembayaran: ${order.pay || '-'}${order.note ? ` • Catatan: ${order.note}` : ''}` })
@@ -1696,8 +1696,8 @@ export function renderAdminOrders(orders, actions, { statusFilter = 'all', query
           'ul',
           { className: 'mt-2.5 space-y-1 border-t border-slate-200/80 pt-2.5' },
           normalizeOrderItems(order.items).map((it) =>
-            el('li', { className: 'flex justify-between gap-2 text-slate-700' },
-              el('span', { textContent: `${it.qty}× ${it.n} (${it.o === 'global' ? 'Luar Negeri' : 'Lokal'})` }),
+            el('li', { className: 'flex min-w-0 justify-between gap-2 text-slate-700' },
+              el('span', { className: 'min-w-0 break-words', textContent: `${it.qty}× ${it.n} (${it.o === 'global' ? 'Luar Negeri' : 'Lokal'})` }),
               el('span', { className: 'tabular-nums shrink-0 font-bold text-slate-900', textContent: formatRupiah(it.p * it.qty) })
             )
           )
@@ -1706,7 +1706,7 @@ export function renderAdminOrders(orders, actions, { statusFilter = 'all', query
           'div',
           { className: 'mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2.5' },
           el('div', { className: 'text-sm font-extrabold' },
-            el('span', { className: 'text-slate-600 mr-2', textContent: 'Total:' }),
+            el('span', { className: 'mr-2 text-slate-600', textContent: 'Total:' }),
             el('span', { className: 'tabular-nums text-[#e11d2e]', textContent: formatRupiah(order.total) })
           ),
           onCopyDetail
@@ -1749,12 +1749,12 @@ export function renderAdminProducts(products, actions, { totalCount = products.l
       const meta = originMeta(product.o, product.c);
       return el(
         'li',
-        { className: 'flex flex-wrap items-center justify-between gap-3 py-3' },
+        { className: 'flex min-w-0 flex-col gap-2.5 py-3 sm:flex-row sm:items-center sm:justify-between' },
         el(
           'div',
           { className: 'flex min-w-0 flex-1 items-center gap-3' },
           createProductImage(product.img, product.n, 'h-14 w-14 shrink-0 rounded-xl bg-slate-100 object-cover border border-slate-200', true),
-          el('div', { className: 'min-w-0' },
+          el('div', { className: 'min-w-0 flex-1' },
             el('p', { className: 'truncate text-sm font-bold text-slate-900', textContent: product.n }),
             el('p', { className: 'tabular-nums mt-0.5 text-xs font-extrabold text-[#e11d2e]', textContent: `${formatRupiah(product.p)} • ${product.cat}` }),
             el('p', { className: 'mt-0.5 truncate text-[11px] text-slate-500', textContent: `${meta.fullLabel} • ID: ${product.id}` })
@@ -1762,11 +1762,11 @@ export function renderAdminProducts(products, actions, { totalCount = products.l
         ),
         el(
           'div',
-          { className: 'flex shrink-0 items-center gap-1.5' },
+          { className: 'flex shrink-0 flex-wrap items-center gap-1.5 sm:justify-end' },
           onDuplicate
             ? el('button', {
                 type: 'button',
-                className: 'min-h-[38px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100',
+                className: 'min-h-[36px] flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 sm:flex-none',
                 textContent: 'Duplikat',
                 onClick: () => onDuplicate(product)
               })
@@ -1774,7 +1774,7 @@ export function renderAdminProducts(products, actions, { totalCount = products.l
           onEdit
             ? el('button', {
                 type: 'button',
-                className: 'min-h-[38px] rounded-xl border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-800 hover:bg-sky-100',
+                className: 'min-h-[36px] flex-1 rounded-xl border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-800 hover:bg-sky-100 sm:flex-none',
                 textContent: 'Edit',
                 onClick: () => onEdit(product)
               })
@@ -1782,7 +1782,7 @@ export function renderAdminProducts(products, actions, { totalCount = products.l
           onDelete
             ? el('button', {
                 type: 'button',
-                className: 'min-h-[38px] rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100',
+                className: 'min-h-[36px] flex-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100 sm:flex-none',
                 textContent: 'Hapus',
                 onClick: () => onDelete(product)
               })

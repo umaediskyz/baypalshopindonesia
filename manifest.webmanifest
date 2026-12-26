@@ -1,6 +1,6 @@
 {
-  "name": "Bay Shop — Shop Smart, Live Better",
-  "short_name": "Bay Shop",
+  "name": "Baypallshop — Shop Smart, Live Better",
+  "short_name": "Baypallshop",
   "description": "Aplikasi belanja online modern Lokal & Luar Negeri yang cepat, hemat, dan tersinkronisasi real-time dengan Firebase.",
   "start_url": "./index.html",
   "scope": "./",
