@@ -34,6 +34,12 @@ export function formatDateTime(ts) {
   }).format(new Date(ts));
 }
 
+function normalizeOrderItems(items) {
+  if (Array.isArray(items)) return items.filter(Boolean);
+  if (items && typeof items === 'object') return Object.values(items).filter(Boolean);
+  return [];
+}
+
 /**
  * Helper aman membangun elemen DOM tanpa HTML string injection.
  */
@@ -743,7 +749,7 @@ export function renderTrackedOrder(order, searchedId) {
     el(
       'ul',
       { className: 'mt-3 space-y-1.5 border-t border-slate-200 pt-3 text-xs' },
-      (order.items || []).map((it) =>
+      normalizeOrderItems(order.items).map((it) =>
         el(
           'li',
           { className: 'flex justify-between gap-2' },
@@ -861,7 +867,7 @@ export function renderAdminOrders(orders, onStatusChange, statusFilter = 'all') 
         el(
           'ul',
           { className: 'mt-2.5 space-y-1 border-t border-slate-200/80 pt-2.5' },
-          (order.items || []).map((it) =>
+          normalizeOrderItems(order.items).map((it) =>
             el(
               'li',
               { className: 'flex justify-between gap-2 text-slate-700' },
@@ -1074,7 +1080,7 @@ export function renderAccountOrdersList(orders, onTrackOrder) {
           el('p', { className: 'font-mono font-extrabold text-slate-900', textContent: order.id }),
           el('p', {
             className: 'mt-0.5 text-slate-500',
-            textContent: `${formatDateTime(order.ts)} • ${(order.items || []).length} barang • ${formatRupiah(order.total)}`
+            textContent: `${formatDateTime(order.ts)} • ${normalizeOrderItems(order.items).length} barang • ${formatRupiah(order.total)}`
           })
         ),
         el(

@@ -4,7 +4,9 @@ import {
   fetchMyAccountOrders,
   fetchProductDetail,
   fetchUserProfile,
+  getLastKnownCatalogVersion,
   isLiveMode,
+  isValidOrderId,
   observeAuthState,
   removeProductAtomic,
   resendVerificationEmail,
@@ -18,6 +20,7 @@ import {
   signUpWithEmail,
   submitOrder,
   subscribeAdminOrders,
+  subscribeCatalogVersion,
   subscribeSingleOrder,
   translateAuthError,
   updateOrderStatus
@@ -81,8 +84,17 @@ const state = {
 // Handle unsubscribe listener real-time (onValue) agar selalu dimatikan saat halaman/tab ditinggalkan
 let adminOrdersUnsub = null;
 let singleOrderUnsub = null;
+let catalogVersionUnsub = null;
+let adminOrdersSubToken = 0;
+let singleOrderSubToken = 0;
+let catalogVersionSubToken = 0;
+let authChangeToken = 0;
+let catalogRefreshInFlight = false;
 
-function stopRealtimeListeners() {
+function stopRealtimeListeners({ includeCatalog = false } = {}) {
+  adminOrdersSubToken += 1;
+  singleOrderSubToken += 1;
+
   if (typeof adminOrdersUnsub === 'function') {
     adminOrdersUnsub();
     adminOrdersUnsub = null;
@@ -91,8 +103,41 @@ function stopRealtimeListeners() {
     singleOrderUnsub();
     singleOrderUnsub = null;
   }
+  if (includeCatalog) {
+    catalogVersionSubToken += 1;
+    if (typeof catalogVersionUnsub === 'function') {
+      catalogVersionUnsub();
+      catalogVersionUnsub = null;
+    }
+  }
   updateListenerBadge('admin-listener-badge', false);
   updateListenerBadge('order-listener-badge', false);
+}
+
+async function startCatalogVersionListener() {
+  if (!isLiveMode() || catalogVersionUnsub) return;
+  const token = ++catalogVersionSubToken;
+  try {
+    const unsub = await subscribeCatalogVersion(
+      (serverVer) => {
+        if (token !== catalogVersionSubToken) return;
+        const currentVer = getLastKnownCatalogVersion() || 0;
+        if (serverVer > currentVer && !catalogRefreshInFlight) {
+          loadCatalog({ forceRefresh: true });
+        }
+      },
+      () => {
+        // Jangan ganggu pengguna jika listener versi ringan sementara terputus
+      }
+    );
+    if (token !== catalogVersionSubToken) {
+      if (typeof unsub === 'function') unsub();
+      return;
+    }
+    catalogVersionUnsub = unsub;
+  } catch {
+    // Abaikan jika gagal menyambungkan listener versi saat offline
+  }
 }
 
 function updateListenerBadge(elementId, active) {
@@ -146,7 +191,7 @@ async function switchTab(tabName) {
   if (tabName === 'admin' && !state.isAdmin) return;
   state.activeTab = tabName;
 
-  // Matikan semua onValue listener sebelumnya saat pindah view
+  // Matikan semua onValue listener pesanan sebelumnya saat pindah view
   stopRealtimeListeners();
 
   document.getElementById('view-catalog').hidden = tabName !== 'catalog';
@@ -196,7 +241,15 @@ async function switchTab(tabName) {
 async function startTrackingOrder(orderId) {
   const cleanId = (orderId || '').trim();
   if (!cleanId) return;
+
+  if (!isValidOrderId(cleanId)) {
+    updateListenerBadge('order-listener-badge', false);
+    showToast('Format ID pesanan tidak valid (tidak boleh mengandung . # $ [ ] /).', 'error');
+    return;
+  }
+
   state.activeOrderId = cleanId;
+  const token = ++singleOrderSubToken;
 
   if (typeof singleOrderUnsub === 'function') {
     singleOrderUnsub();
@@ -206,24 +259,45 @@ async function startTrackingOrder(orderId) {
   renderRecentOrderPills(getMyOrderIds(), cleanId, startTrackingOrder);
   updateListenerBadge('order-listener-badge', true);
 
-  singleOrderUnsub = await subscribeSingleOrder(
-    cleanId,
-    (order) => {
-      if (state.activeTab !== 'orders') return;
-      renderTrackedOrder(order, cleanId);
-    },
-    (err) => {
+  try {
+    const unsub = await subscribeSingleOrder(
+      cleanId,
+      (order) => {
+        if (token !== singleOrderSubToken || state.activeTab !== 'orders') return;
+        renderTrackedOrder(order, cleanId);
+      },
+      (err) => {
+        if (token !== singleOrderSubToken) return;
+        updateListenerBadge('order-listener-badge', false);
+        showToast(`Gagal melacak pesanan: ${err.message}`, 'error');
+      }
+    );
+
+    if (token !== singleOrderSubToken || state.activeTab !== 'orders') {
+      if (typeof unsub === 'function') unsub();
+      return;
+    }
+    singleOrderUnsub = unsub;
+  } catch (err) {
+    if (token === singleOrderSubToken) {
+      updateListenerBadge('order-listener-badge', false);
       showToast(`Gagal melacak pesanan: ${err.message}`, 'error');
     }
-  );
+  }
 }
 
 /* ==========================================================================
    Katalog, Filter Client-Side, & Pagination
    ========================================================================== */
 async function loadCatalog({ cursorKey = null, forceRefresh = false } = {}) {
+  const isInitialOrRefresh = !cursorKey;
+  if (isInitialOrRefresh) catalogRefreshInFlight = true;
   try {
-    const res = await fetchCatalogPage({ cursorKey, forceRefresh });
+    const res = await fetchCatalogPage({
+      cursorKey,
+      forceRefresh,
+      existingItems: cursorKey ? state.products : null
+    });
     state.products = res.items;
     state.lastKey = res.lastKey;
     state.hasMore = res.hasMore;
@@ -236,6 +310,8 @@ async function loadCatalog({ cursorKey = null, forceRefresh = false } = {}) {
     }
   } catch (err) {
     showToast(`Gagal memuat katalog: ${err.message}`, 'error');
+  } finally {
+    if (isInitialOrRefresh) catalogRefreshInFlight = false;
   }
 }
 
@@ -244,9 +320,12 @@ async function switchAdminSubPage(page) {
   state.adminSubPage = page;
 
   // Matikan listener onValue pesanan bila Admin tidak sedang di halaman Pantau Pemesanan
-  if (page !== 'orders' && typeof adminOrdersUnsub === 'function') {
-    adminOrdersUnsub();
-    adminOrdersUnsub = null;
+  if (page !== 'orders') {
+    adminOrdersSubToken += 1;
+    if (typeof adminOrdersUnsub === 'function') {
+      adminOrdersUnsub();
+      adminOrdersUnsub = null;
+    }
     updateListenerBadge('admin-listener-badge', false);
   }
 
@@ -265,17 +344,33 @@ async function switchAdminSubPage(page) {
   renderAdminProductsFiltered();
 
   if (page === 'orders' && !adminOrdersUnsub) {
+    const token = ++adminOrdersSubToken;
     updateListenerBadge('admin-listener-badge', true);
-    adminOrdersUnsub = await subscribeAdminOrders(
-      (orders) => {
-        if (state.activeTab !== 'admin' || state.adminSubPage !== 'orders') return;
-        state.adminOrdersCache = orders;
-        renderAdminOrders(orders, handleAdminOrderStatus, state.adminOrderStatusFilter);
-      },
-      (err) => {
+    try {
+      const unsub = await subscribeAdminOrders(
+        (orders) => {
+          if (token !== adminOrdersSubToken || state.activeTab !== 'admin' || state.adminSubPage !== 'orders') return;
+          state.adminOrdersCache = orders;
+          renderAdminOrders(orders, handleAdminOrderStatus, state.adminOrderStatusFilter);
+        },
+        (err) => {
+          if (token !== adminOrdersSubToken) return;
+          updateListenerBadge('admin-listener-badge', false);
+          showToast(`Gagal memantau pesanan: ${err.message}`, 'error');
+        }
+      );
+
+      if (token !== adminOrdersSubToken || state.activeTab !== 'admin' || state.adminSubPage !== 'orders') {
+        if (typeof unsub === 'function') unsub();
+        return;
+      }
+      adminOrdersUnsub = unsub;
+    } catch (err) {
+      if (token === adminOrdersSubToken) {
+        updateListenerBadge('admin-listener-badge', false);
         showToast(`Gagal memantau pesanan: ${err.message}`, 'error');
       }
-    );
+    }
   }
 }
 
@@ -588,11 +683,17 @@ async function handleAdminOrderStatus(orderId, newStatus) {
     await updateOrderStatus(orderId, newStatus);
     showToast(`Status ${orderId} diubah menjadi ${newStatus}.`, 'success');
     if (!isLiveMode() && state.activeTab === 'admin' && state.adminSubPage === 'orders') {
-      const orders = await new Promise((resolve) => subscribeAdminOrders(resolve));
-      state.adminOrdersCache = orders;
-      renderAdminOrders(orders, handleAdminOrderStatus, state.adminOrderStatusFilter);
+      const unsub = await subscribeAdminOrders((orders) => {
+        state.adminOrdersCache = orders;
+        renderAdminOrders(orders, handleAdminOrderStatus, state.adminOrderStatusFilter);
+      });
+      if (typeof unsub === 'function') unsub();
     }
   } catch (err) {
+    // Kembalikan tampilan dropdown ke status asli di cache/server bila pembaruan gagal
+    if (state.activeTab === 'admin' && state.adminSubPage === 'orders') {
+      renderAdminOrders(state.adminOrdersCache, handleAdminOrderStatus, state.adminOrderStatusFilter);
+    }
     showToast(`Gagal mengubah status: ${err.message}`, 'error');
   }
 }
@@ -923,7 +1024,7 @@ function bindEvents() {
         desc: String(fd.get('desc') || '')
       });
 
-      state.products.unshift(created);
+      state.products = [created, ...state.products.filter((p) => p.id !== created.id)];
       applyCatalogFilters();
       renderAdminProductsFiltered();
       adminForm.reset();
@@ -1059,8 +1160,19 @@ function bindEvents() {
     }
   });
 
-  // Wajib lepas listener onValue saat halaman ditinggalkan
-  window.addEventListener('pagehide', stopRealtimeListeners);
+  // Wajib lepas semua listener onValue saat halaman ditinggalkan
+  window.addEventListener('pagehide', () => stopRealtimeListeners({ includeCatalog: true }));
+
+  // Pulihkan listener real-time bila halaman dikembalikan dari bfcache browser
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    startCatalogVersionListener();
+    if (state.activeTab === 'orders' && state.activeOrderId) {
+      startTrackingOrder(state.activeOrderId);
+    } else if (state.activeTab === 'admin' && state.isAdmin && state.adminSubPage === 'orders') {
+      switchAdminSubPage('orders');
+    }
+  });
 }
 
 async function init() {
@@ -1075,10 +1187,19 @@ async function init() {
 
   // Pantau status autentikasi Firebase (tersimpan lokal di IndexedDB, 0 RTDB read)
   observeAuthState(async (user) => {
+    const token = ++authChangeToken;
+    const prevUid = state.currentUser?.uid || null;
     state.currentUser = user;
     renderHeaderAccountState(user);
 
-    state.isAdmin = user ? await checkUserAdminAccess(user) : false;
+    if (!user || user.uid !== prevUid) {
+      state.userProfile = null;
+    }
+
+    const isAdmin = user ? await checkUserAdminAccess(user) : false;
+    if (token !== authChangeToken) return;
+
+    state.isAdmin = isAdmin;
     setAdminNavVisibility(state.isAdmin);
     if (state.isAdmin) {
       renderAdminProductsFiltered();
@@ -1089,19 +1210,30 @@ async function init() {
     }
 
     if (user) {
+      let profile = null;
       try {
-        state.userProfile = await fetchUserProfile(user.uid);
+        profile = await fetchUserProfile(user.uid);
       } catch {
-        state.userProfile = null;
+        profile = null;
       }
+      if (token !== authChangeToken) return;
+      state.userProfile = profile;
+
       if (state.activeTab === 'account') {
         renderAccountView(user, state.userProfile);
         await loadMyAccountOrders();
-      } else if (state.activeTab === 'admin' && state.isAdmin && !adminOrdersUnsub) {
-        await switchTab('admin');
+      } else if (
+        state.activeTab === 'admin' &&
+        state.isAdmin &&
+        state.adminSubPage === 'orders' &&
+        !adminOrdersUnsub
+      ) {
+        await switchAdminSubPage('orders');
       }
     } else {
       state.userProfile = null;
+      state.adminOrdersCache = [];
+      renderAccountOrdersList([], () => {});
       if (state.activeTab === 'account') {
         renderAccountView(null, null);
       }
@@ -1111,6 +1243,8 @@ async function init() {
   });
 
   await loadCatalog();
+  // Mulai listener real-time ringan (~13 byte) setelah pemuatan awal selesai agar tidak dobel baca
+  startCatalogVersionListener();
 }
 
 init();
